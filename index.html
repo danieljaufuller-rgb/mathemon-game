@@ -1,0 +1,4194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Mathamon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #EAF6FF;
+      --panel: #FFFFFF;
+      --ink: #2D3142;
+      --ink-soft: #6B7280;
+      --primary: #FF6B35;
+      --primary-d: #E04E1B;
+      --good: #22C55E;
+      --warn: #FACC15;
+      --bad: #EF4444;
+      --gold: #FFD700;
+      --border: #D8E3F0;
+      --numbra: #FF6B35;
+      --fracta: #4D96FF;
+      --geomo: #6BCB77;
+      --algebra: #A06CD5;
+      --data: #FFD23F;
+      --measure: #4ECDC4;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scrollbar-gutter: stable; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body { overscroll-behavior: none; }
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100%;
+    }
+    #game {
+      width: 100%; max-width: 520px; min-height: 100vh;
+      background: var(--bg);
+      position: relative; overflow-x: hidden;
+      display: flex; flex-direction: column;
+    }
+    .screen {
+      display: none; flex-direction: column;
+      padding: 16px; min-height: 100vh; min-height: 100dvh; width: 100%;
+    }
+    #screen-map, #screen-dex, #screen-team, #screen-shop, #screen-settings { padding-bottom: 96px; }
+    .screen.active { display: flex; }
+    h1, h2, h3, .fredoka { font-family: 'Fredoka', system-ui, sans-serif; margin: 0; }
+    h1 { font-size: 2.6rem; font-weight: 800; }
+    h2 { font-size: 1.6rem; font-weight: 700; }
+    h3 { font-size: 1.2rem; font-weight: 700; }
+    p { margin: 0.4em 0; line-height: 1.5; }
+    .panel {
+      background: var(--panel); border-radius: 20px;
+      border: 1px solid var(--border); box-shadow: 0 4px 0 var(--border);
+      padding: 16px; margin-bottom: 12px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: 'Fredoka', system-ui, sans-serif; font-weight: 700;
+      font-size: 1.05rem; border: none; border-radius: 14px;
+      padding: 14px 18px; cursor: pointer; color: white;
+      background: var(--primary); box-shadow: 0 4px 0 var(--primary-d);
+      transition: transform .08s, box-shadow .08s, filter .08s;
+      min-height: 52px; text-align: center; user-select: none;
+    }
+    .btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--primary-d); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; filter: grayscale(.4); }
+    .btn.small { padding: 8px 12px; font-size: .9rem; min-height: 40px; border-radius: 10px; }
+    .btn.secondary { background: #6B7280; box-shadow: 0 4px 0 #4B5563; }
+    .btn.good { background: var(--good); box-shadow: 0 4px 0 #16A34A; }
+    .btn.bad { background: var(--bad); box-shadow: 0 4px 0 #B91C1C; }
+    .btn.gold { background: var(--gold); box-shadow: 0 4px 0 #DAA520; color: var(--ink); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-row .btn { flex: 1; min-width: 120px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .center { text-align: center; }
+    .flex { display: flex; }
+    .flex-col { display: flex; flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-8 { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mb-8 { margin-bottom: 8px; }
+    .type-chip {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-family: 'Fredoka', system-ui, sans-serif; font-weight: 700;
+      font-size: .72rem; text-transform: uppercase; letter-spacing: .5px;
+      color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.25);
+    }
+    .hp-bar-wrap { background: #E5E7EB; border-radius: 10px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .hp-bar { height: 100%; width: 100%; background: var(--good); transition: width .6s ease, background .3s; }
+    .hp-bar.yellow { background: var(--warn); }
+    .hp-bar.red { background: var(--bad); }
+    .xp-bar-wrap { background: #E0E7FF; border-radius: 8px; height: 6px; overflow: hidden; margin-top: 4px; }
+    .xp-bar { height: 100%; width: 0%; background: #60A5FA; transition: width .5s ease; }
+    .stat-row { display: flex; justify-content: space-between; font-size: .9rem; color: var(--ink-soft); }
+    .stat-bar { background: #E5E7EB; border-radius: 6px; height: 10px; flex: 1; margin-left: 8px; overflow: hidden; }
+    .stat-bar > div { height: 100%; border-radius: 6px; }
+    .input {
+      width: 100%; padding: 14px; font-size: 1.3rem; border-radius: 14px;
+      border: 2px solid var(--border); outline: none; font-family: 'Nunito', system-ui, sans-serif;
+      text-align: center; color: var(--ink);
+    }
+    .input:focus { border-color: var(--primary); }
+    .input.shake { animation: inputShake .3s ease; }
+    .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .mc-btn { font-family: 'Nunito', system-ui, sans-serif; font-weight: 800; font-size: 1.1rem; }
+    .message-log {
+      font-size: 1rem; min-height: 44px; display: flex; align-items: center; justify-content: center;
+      text-align: center; color: var(--ink-soft);
+    }
+    .message-log strong { color: var(--ink); }
+    .overlay-root { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+    .overlay-root.active { pointer-events: auto; }
+    .modal-back {
+      position: fixed; inset: 0; background: rgba(45,49,66,.55);
+      display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+    }
+    .modal-back.active { display: flex; }
+    .modal {
+      background: var(--panel); border-radius: 24px; border: 1px solid var(--border);
+      box-shadow: 0 8px 0 var(--border); padding: 22px; width: 100%; max-width: 420px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .confetti-piece {
+      position: fixed; width: 10px; height: 10px; top: -12px;
+      animation: confettiFall 2.5s linear forwards; z-index: 150;
+    }
+    .damage-number {
+      position: fixed; font-family: 'Fredoka', system-ui, sans-serif; font-weight: 800;
+      font-size: 1.6rem; color: var(--ink); pointer-events: none;
+      animation: damagePop .9s ease forwards; z-index: 60;
+      text-shadow: 0 2px 0 #fff;
+    }
+    .damage-number.crit { color: var(--gold); font-size: 2rem; }
+    .streak-flame {
+      font-size: 1.2rem; display: inline-flex; align-items: center; gap: 4px;
+      font-family: 'Fredoka', system-ui, sans-serif; font-weight: 700;
+    }
+    .streak-flame.hot { animation: streakPulse .4s ease; filter: drop-shadow(0 0 8px orange); }
+    .badge-slot {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #E5E7EB; border: 2px solid var(--border); display: inline-flex;
+      align-items: center; justify-content: center; font-size: .9rem;
+    }
+    .badge-slot.earned { background: var(--gold); border-color: #DAA520; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 520px; background: var(--panel);
+      border-top: 1px solid var(--border); box-shadow: 0 -2px 8px rgba(0,0,0,.05);
+      display: flex; justify-content: space-around; padding: 6px 0 10px; z-index: 90;
+    }
+    .nav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-family: 'Fredoka', system-ui, sans-serif; font-weight: 600; font-size: .72rem;
+      color: var(--ink-soft); background: none; border: none; cursor: pointer; padding: 6px;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn .icon { font-size: 1.3rem; }
+    .bar-model { overflow-x: auto; padding: 10px 0; }
+    .bar-row { display: flex; align-items: center; margin: 4px 0; min-height: 34px; }
+    .bar-label { width: 70px; text-align: right; padding-right: 8px; font-weight: 700; font-size: .85rem; flex-shrink: 0; }
+    .bar-units { display: flex; }
+    .bar-unit {
+      width: 34px; height: 30px; border: 2px solid var(--ink); margin-right: 2px;
+      display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700;
+    }
+    .bar-unit.extra { border-style: dashed; background: #F3F4F6; }
+    .partwhole-bar { display: flex; height: 34px; border: 2px solid var(--ink); border-radius: 4px; overflow: hidden; margin: 6px 0; }
+    .part-segment { display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; border-right: 2px solid var(--ink); }
+    .part-segment:last-child { border-right: none; }
+    .brace-right {
+      display: flex; align-items: center; border-left: 2px solid var(--ink); margin-left: 6px; padding-left: 6px;
+      font-weight: 700; font-size: .9rem; min-height: 40px;
+    }
+    .learning-card {
+      background: #FEF3C7; border-radius: 16px; padding: 14px; margin-top: 12px; border: 1px solid #FDE68A;
+    }
+    .heuristic-chip {
+      display: inline-block; background: #E0E7FF; color: #3730A3; border-radius: 12px;
+      padding: 3px 10px; font-size: .78rem; font-weight: 800; margin-bottom: 8px;
+    }
+    .solution-step { margin: 6px 0; padding-left: 18px; position: relative; }
+    .solution-step::before { content: attr(data-n); position: absolute; left: 0; font-weight: 800; color: var(--primary); }
+    .title-logo {
+      font-family: 'Fredoka', system-ui, sans-serif; font-weight: 800; font-size: 3.4rem;
+      background: linear-gradient(90deg, #FF6B35, #A06CD5); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; letter-spacing: -1px;
+    }
+    .star-display { color: var(--gold); letter-spacing: 2px; }
+    .empty-star { color: #D1D5DB; }
+    .cloud { position: absolute; background: #fff; border-radius: 50%; filter: blur(12px); opacity: .7; }
+    .daily-banner {
+      background: linear-gradient(90deg, #FF6B35, #FFD23F); color: #fff;
+      border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
+      font-family: 'Fredoka', system-ui, sans-serif; font-weight: 700; text-align: center;
+      display: none;
+    }
+    .daily-banner.active { display: block; }
+    .creature-sprite { font-size: 96px; line-height: 1; user-select: none; }
+    .creature-sprite.small { font-size: 56px; }
+    .creature-sprite.big { font-size: 128px; }
+    .shiny-glow { filter: drop-shadow(0 0 12px gold); }
+    .item-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .dex-card { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; }
+    .dex-card.unseen { background: #E5E7EB; }
+    .dex-card.unseen .dex-emoji { filter: brightness(0); opacity: .85; }
+    .dex-card.seen { filter: none; background: #FEF9C3; }
+    .dex-card.caught { background: #fff; }
+    .region-node {
+      width: 64px; height: 64px; border-radius: 50%; background: var(--panel);
+      border: 3px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; position: relative; z-index: 2; cursor: pointer;
+      box-shadow: 0 4px 0 var(--border);
+    }
+    .region-node.active { border-color: var(--primary); }
+    .region-node.locked { filter: grayscale(1); opacity: .7; }
+    .node-line {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      width: 4px; background: repeating-linear-gradient(to bottom, var(--border) 0, var(--border) 6px, transparent 6px, transparent 12px);
+      z-index: 1;
+    }
+    .map-scroll { position: relative; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 20px 0 90px; }
+    @keyframes lunge { 0% { transform: translateX(0); } 50% { transform: translateX(var(--lunge-x, 24px)); } 100% { transform: translateX(0); } }
+    @keyframes hitShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+    @keyframes damagePop { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-60px) scale(1.1); opacity: 0; } }
+    @keyframes ballWobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-20deg); } 75% { transform: rotate(20deg); } }
+    @keyframes evoGlow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(2.5); } }
+    @keyframes confettiFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+    @keyframes streakPulse { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+    @keyframes inputShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes cloudDrift { 0% { transform: translateX(-20px); } 50% { transform: translateX(20px); } 100% { transform: translateX(-20px); } }
+    @media (max-width: 380px) {
+      .creature-sprite.big { font-size: 96px; }
+      .creature-sprite { font-size: 72px; }
+      h1 { font-size: 2.2rem; }
+      .title-logo { font-size: 2.8rem; }
+    }
+    .desaturate { animation: desat .5s ease; }
+    @keyframes desat { 0%,100% { filter: none; } 50% { filter: saturate(0); } }
+    .hidden { display: none !important; }
+    .flash { filter: brightness(2); }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    #screen-battle { position: relative; padding: 0; isolation: isolate; }
+    #screen-battle > .panel { margin-left: 12px; margin-right: 12px; }
+  </style>
+</head>
+<body>
+<div id="game">
+  <!-- screens will be rendered by JS -->
+  <div id="screen-title" class="screen active"></div>
+  <div id="screen-grade" class="screen"></div>
+  <div id="screen-starter" class="screen"></div>
+  <div id="screen-map" class="screen"></div>
+  <div id="screen-battle" class="screen"></div>
+  <div id="screen-dex" class="screen"></div>
+  <div id="screen-team" class="screen"></div>
+  <div id="screen-shop" class="screen"></div>
+  <div id="screen-settings" class="screen"></div>
+  <div id="screen-ending" class="screen"></div>
+</div>
+<div id="overlay-root" class="overlay-root"></div>
+<div id="modal-back" class="modal-back"><div id="modal" class="modal"></div></div>
+<script>
+/* ========================= HELPERS ========================= */
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const frac = (n, d) => { const g = gcd(n, d); return `${n/g}/${d/g}`; };
+const parseFrac = (s) => {
+  s = String(s).trim().replace(/−/g, '-');
+  if (!s) return NaN;
+  // mixed number: "2 3/4" or "-2 3/4"
+  let m = s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (m) {
+    const w = Number(m[1]), n = Number(m[2]), d = Number(m[3]);
+    if (!d) return NaN;
+    return w < 0 ? w - n / d : w + n / d;
+  }
+  // plain fraction: "3/4", "-3/4", "14/5"
+  m = s.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)$/);
+  if (m) { const n = Number(m[1]), d = Number(m[2]); if (!d) return NaN; return n / d; }
+  return Number(s);
+};
+function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+function xpNeeded(L) { return 10 * L * L; }
+function levelFromXp(xp) { let L = 1; while (L < 100 && xp >= xpNeeded(L + 1)) L++; return L; }
+function statAtLevel(base, L) { return Math.floor(base * (1 + 0.08 * (L - 1))); }
+function hpAtLevel(base, L) { return Math.floor(base * (1 + 0.10 * (L - 1))); }
+function typeColor(type) { return { NUMBRA:'var(--numbra)', FRACTA:'var(--fracta)', GEOMO:'var(--geomo)', ALGEBRA:'var(--algebra)', DATA:'var(--data)', MEASURE:'var(--measure)'}[type] || '#888'; }
+function typeColorHex(type) { return { NUMBRA:'#FF6B35', FRACTA:'#4D96FF', GEOMO:'#6BCB77', ALGEBRA:'#A06CD5', DATA:'#FFD23F', MEASURE:'#4ECDC4'}[type] || '#888'; }
+function typeMult(atkType, defType) {
+  const chart = {
+    NUMBRA:{FRACTA:2, GEOMO:.5},
+    FRACTA:{GEOMO:2, NUMBRA:.5},
+    GEOMO:{NUMBRA:2, FRACTA:.5},
+    ALGEBRA:{DATA:2, MEASURE:.5},
+    DATA:{MEASURE:2, ALGEBRA:.5},
+    MEASURE:{ALGEBRA:2, DATA:.5}
+  };
+  return (chart[atkType] && chart[atkType][defType]) || 1;
+}
+
+/* ========================= DATA ========================= */
+const TYPES = {
+  NUMBRA:{name:'Numbra', color:'#FF6B35'},
+  FRACTA:{name:'Fracta', color:'#4D96FF'},
+  GEOMO:{name:'Geomo', color:'#6BCB77'},
+  ALGEBRA:{name:'Algebra', color:'#A06CD5'},
+  DATA:{name:'Data', color:'#FFD23F'},
+  MEASURE:{name:'Measure', color:'#4ECDC4'}
+};
+
+const SPECIES = [
+  {id:1, name:'Addlepup', emoji:'🐶', type:'NUMBRA', hp:44, atk:48, def:40, spd:45, rarity:'starter', evolvesTo:2, evolveLv:12},
+  {id:2, name:'Multihound', emoji:'🐕', type:'NUMBRA', hp:58, atk:63, def:52, spd:58, rarity:'—', evolvesTo:3, evolveLv:24},
+  {id:3, name:'Infinifang', emoji:'🐺', type:'NUMBRA', hp:76, atk:82, def:68, spd:74, rarity:'—'},
+  {id:4, name:'Halfin', emoji:'🐟', type:'FRACTA', hp:46, atk:44, def:44, spd:43, rarity:'starter', evolvesTo:5, evolveLv:12},
+  {id:5, name:'Quartle', emoji:'🐢', type:'FRACTA', hp:62, atk:56, def:60, spd:50, rarity:'—', evolvesTo:6, evolveLv:24},
+  {id:6, name:'Fractopus', emoji:'🐙', type:'FRACTA', hp:80, atk:74, def:78, spd:62, rarity:'—'},
+  {id:7, name:'Trianglet', emoji:'🦎', type:'GEOMO', hp:42, atk:46, def:46, spd:42, rarity:'starter', evolvesTo:8, evolveLv:12},
+  {id:8, name:'Polygator', emoji:'🐊', type:'GEOMO', hp:56, atk:62, def:60, spd:48, rarity:'—', evolvesTo:9, evolveLv:24},
+  {id:9, name:'Dodecadragon', emoji:'🐉', type:'GEOMO', hp:74, atk:84, def:76, spd:58, rarity:'—'},
+  {id:10, name:'Countbee', emoji:'🐝', type:'NUMBRA', hp:38, atk:42, def:34, spd:52, rarity:'common', evolvesTo:11, evolveLv:14},
+  {id:11, name:'Tallyfly', emoji:'🦋', type:'NUMBRA', hp:52, atk:58, def:46, spd:68, rarity:'uncommon'},
+  {id:12, name:'Pebblet', emoji:'🪨', type:'GEOMO', hp:46, atk:38, def:55, spd:28, rarity:'common', evolvesTo:13, evolveLv:16},
+  {id:13, name:'Boulderoid', emoji:'🗿', type:'GEOMO', hp:66, atk:54, def:78, spd:32, rarity:'uncommon'},
+  {id:14, name:'Piecey', emoji:'🍕', type:'FRACTA', hp:40, atk:44, def:38, spd:46, rarity:'common', evolvesTo:15, evolveLv:15},
+  {id:15, name:'Wholepie', emoji:'🥧', type:'FRACTA', hp:60, atk:60, def:56, spd:52, rarity:'uncommon'},
+  {id:16, name:'Datamouse', emoji:'🐭', type:'DATA', hp:36, atk:40, def:34, spd:58, rarity:'common', evolvesTo:17, evolveLv:15},
+  {id:17, name:'Chartrat', emoji:'🐀', type:'DATA', hp:52, atk:58, def:48, spd:72, rarity:'uncommon'},
+  {id:18, name:'Rulerworm', emoji:'🪱', type:'MEASURE', hp:40, atk:36, def:44, spd:40, rarity:'common', evolvesTo:19, evolveLv:16},
+  {id:19, name:'Yardsnake', emoji:'🐍', type:'MEASURE', hp:58, atk:56, def:60, spd:54, rarity:'uncommon'},
+  {id:20, name:'Xolt', emoji:'🦊', type:'ALGEBRA', hp:42, atk:50, def:38, spd:56, rarity:'uncommon', evolvesTo:21, evolveLv:20},
+  {id:21, name:'Variabull', emoji:'🐂', type:'ALGEBRA', hp:64, atk:74, def:58, spd:60, rarity:'rare'},
+  {id:22, name:'Primehorn', emoji:'🦏', type:'NUMBRA', hp:70, atk:76, def:72, spd:40, rarity:'rare'},
+  {id:23, name:'Probowl', emoji:'🦉', type:'DATA', hp:58, atk:64, def:54, spd:66, rarity:'rare'},
+  {id:24, name:'Eulerion', emoji:'🦅', type:'ALGEBRA', hp:90, atk:92, def:80, spd:88, rarity:'legendary'}
+];
+const SPECIES_BY_ID = Object.fromEntries(SPECIES.map(s => [s.id, s]));
+
+const MOVES = {
+  NUMBRA:{t1:{name:'Quick Count', power:45, tier:1}, t2:{name:'Number Crunch', power:70, tier:2}, t3:{name:'Infinity Beam', power:105, tier:3}},
+  FRACTA:{t1:{name:'Slice', power:45, tier:1}, t2:{name:'Half Splash', power:70, tier:2}, t3:{name:'Denominator Storm', power:105, tier:3}},
+  GEOMO:{t1:{name:'Angle Jab', power:45, tier:1}, t2:{name:'Perimeter Punch', power:70, tier:2}, t3:{name:'Tessellate Slam', power:105, tier:3}},
+  ALGEBRA:{t1:{name:'X Factor', power:45, tier:1}, t2:{name:'Variable Strike', power:70, tier:2}, t3:{name:'Quadratic Quake', power:105, tier:3}},
+  DATA:{t1:{name:'Tally Tap', power:45, tier:1}, t2:{name:'Chart Smash', power:70, tier:2}, t3:{name:'Probability Pulse', power:105, tier:3}},
+  MEASURE:{t1:{name:'Unit Poke', power:45, tier:1}, t2:{name:'Meter Whip', power:70, tier:2}, t3:{name:'Kilogram Crush', power:105, tier:3}}
+};
+const NUMBER_NUDGE = {name:'Number Nudge', power:40, tier:1, type:'NUMBRA', neutral:true};
+
+function knownMoves(speciesId, level) {
+  const sp = SPECIES_BY_ID[speciesId];
+  const pool = MOVES[sp.type];
+  const moves = [{...NUMBER_NUDGE, type:sp.type}];
+  moves.push({...pool.t1, type:sp.type});
+  if (level >= 8) moves.push({...pool.t2, type:sp.type});
+  if (level >= 18) moves.push({...pool.t3, type:sp.type});
+  return moves.slice(0, 4);
+}
+
+const ITEMS = {
+  primeball:{name:'Prime Ball', price:20, ballMult:1.0, emoji:'🎯'},
+  greatball:{name:'Great Ball', price:50, ballMult:1.5, emoji:'🎯'},
+  ultraball:{name:'Ultra Ball', price:120, ballMult:2.0, emoji:'🎯'},
+  potion:{name:'Potion', price:25, heal:.5, emoji:'🧪'},
+  superpotion:{name:'Super Potion', price:60, heal:1, emoji:'🧪'},
+  revive:{name:'Revive', price:80, revive:.5, emoji:'💊'}
+};
+
+const REGIONS = [
+  {id:1, name:'Counting Meadows', type:'NUMBRA', wildLevels:[3,6], leader:'Captain Ada', leaderEmoji:'🧑\u200D✈️', badge:'Tally Badge', tags:['number','operations','money'], bg:'linear-gradient(#87CEEB 60%, #90EE90 60%)'},
+  {id:2, name:'Fraction Falls', type:'FRACTA', wildLevels:[8,12], leader:'Chef Rio', leaderEmoji:'👨\u200D🍳', badge:'Slice Badge', tags:['fractions','decimals','ratio','percentage'], bg:'linear-gradient(#87CEEB 55%, #4D96FF 55%)'},
+  {id:3, name:'Shape Canyon', type:'GEOMO', wildLevels:[13,18], leader:'Ranger Geo', leaderEmoji:'🧑\u200D🌾', badge:'Angle Badge', tags:['geometry','measurement','speed'], bg:'linear-gradient(#FFD8A8 55%, #D2965B 55%)'},
+  {id:4, name:'Puzzle Peaks', type:'ALGEBRA', wildLevels:[19,25], leader:'Professor X. Ponent', leaderEmoji:'🧑\u200D🔬', badge:'Sigma Badge', tags:['algebra','data','probability','mixed'], bg:'linear-gradient(#B8C6FF 55%, #8A7FD6 55%)'},
+  {id:5, name:'Grand Math Tournament', type:'mixed', wildLevels:[24,35], leader:'Champion Prima', leaderEmoji:'🏆', badge:'Champion', tags:['number','operations','money','fractions','decimals','ratio','percentage','geometry','measurement','speed','algebra','data','probability','mixed'], bg:'linear-gradient(#2D3142 55%, #A06CD5 55%)'}
+];
+
+const GYMS = [
+  {region:1, team:[{speciesId:10, level:7}, {speciesId:2, level:9}]},
+  {region:2, team:[{speciesId:14, level:12}, {speciesId:15, level:14}]},
+  {region:3, team:[{speciesId:12, level:16}, {speciesId:18, level:16}, {speciesId:13, level:19}]},
+  {region:4, team:[{speciesId:16, level:21}, {speciesId:20, level:23}, {speciesId:21, level:26}]}
+];
+const RIVALS = [
+  [{speciesId:2, level:24}, {speciesId:5, level:24}],
+  [{speciesId:8, level:26}, {speciesId:15, level:26}],
+  [{speciesId:17, level:28}, {speciesId:19, level:28}]
+];
+const CHAMPION = [
+  {speciesId:21, level:30}, {speciesId:23, level:30}, {speciesId:22, level:30}
+];
+
+const STARTERS = [1, 4, 7];
+
+const REGION_WILDS = {
+  1: [{id:10,r:'common'},{id:12,r:'common'},{id:14,r:'common'},{id:22,r:'rare'}],
+  2: [{id:10,r:'common'},{id:14,r:'common'},{id:16,r:'common'},{id:5,r:'uncommon'},{id:15,r:'uncommon'}],
+  3: [{id:12,r:'common'},{id:18,r:'common'},{id:16,r:'common'},{id:8,r:'uncommon'},{id:13,r:'uncommon'},{id:20,r:'uncommon'}],
+  4: [{id:16,r:'common'},{id:18,r:'common'},{id:20,r:'common'},{id:21,r:'uncommon'},{id:23,r:'rare'}],
+  5: [{id:11,r:'common'},{id:13,r:'common'},{id:15,r:'common'},{id:17,r:'uncommon'},{id:19,r:'uncommon'},{id:22,r:'rare'},{id:23,r:'rare'}]
+};
+
+const LEADER_DIALOGUE = {
+  1:'Numbers are my crew! Count carefully or walk the plank!',
+  2:'Every great dish is a fraction of genius. Show me your slices!',
+  3:'The canyon carved these shapes over a million years. Solve them in minutes!',
+  4:'Let x = your skill. Today we find its true value!',
+  5:'Only problem solvers stand here. Show me a beautiful solution!'
+};
+
+/* ========================= QUESTION TEMPLATES ========================= */
+const QUESTION_TEMPLATES = [
+  // ---------- GRADE 2 ----------
+  
+  {
+    id: "g2-number-01",
+    grade: 2,
+    tags: ["number", "operations"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const a = rnd(100, 600);
+      const b = rnd(100, 399);
+      const sum = a + b;
+      if (sum > 999) return this.generate();
+      return {
+        text: `What is ${a} + ${b}?`,
+        answer: sum,
+        options: null,
+        barModel: null,
+        solution: [
+          `Add the hundreds, tens, and ones.`,
+          `${a} + ${b} = ${sum}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g2-number-02",
+    grade: 2,
+    tags: ["number", "operations"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const a = rnd(200, 999);
+      const b = rnd(100, a);
+      const diff = a - b;
+      return {
+        text: `What is ${a} - ${b}?`,
+        answer: diff,
+        options: null,
+        barModel: null,
+        solution: [
+          `Subtract the ones, tens, and hundreds.`,
+          `${a} - ${b} = ${diff}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g2-operations-01",
+    grade: 2,
+    tags: ["operations"],
+    tier: 1,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      const tables = [2, 3, 4, 5, 10];
+      const a = tables[rnd(0, tables.length - 1)];
+      const b = rnd(1, 10);
+      const ans = a * b;
+      const wrongs = [];
+      while (wrongs.length < 3) {
+        const w = ans + rnd(-10, 10);
+        if (w === ans || w < 0 || wrongs.includes(w)) continue;
+        wrongs.push(w);
+      }
+      return {
+        text: `${a} × ${b} = ?`,
+        answer: String(ans),
+        options: shuffle([String(ans), ...wrongs.map(String)]),
+        barModel: null,
+        solution: [
+          `${a} groups of ${b} is ${a} × ${b}.`,
+          `${a} × ${b} = ${ans}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g2-operations-02",
+    grade: 2,
+    tags: ["operations"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const d = [2, 3, 4, 5, 10][rnd(0, 4)];
+      const q = rnd(2, 12);
+      const total = d * q;
+      return {
+        text: `${total} ÷ ${d} = ?`,
+        answer: q,
+        options: null,
+        barModel: null,
+        solution: [
+          `Think: ${d} × ? = ${total}.`,
+          `${d} × ${q} = ${total}, so the answer is ${q}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g2-measurement-01",
+    grade: 2,
+    tags: ["measurement"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const m = rnd(1, 5);
+      const cm = rnd(1, 99);
+      const total = m * 100 + cm;
+      return {
+        text: `A ribbon is ${m} m ${cm} cm long. How many centimetres is that?`,
+        answer: total,
+        options: null,
+        barModel: null,
+        solution: [
+          `1 m = 100 cm, so ${m} m = ${m * 100} cm.`,
+          `Add ${cm} cm: ${m * 100} + ${cm} = ${total} cm.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g2-measurement-02",
+    grade: 2,
+    tags: ["measurement"],
+    tier: 2,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      const kg = rnd(1, 5);
+      const g = rnd(2, 9) * 100;
+      const total = kg * 1000 + g;
+      const wrongs = [kg * 1000, total + 1000, total - 100];
+      return {
+        text: `A box weighs ${kg} kg ${g} g. What is this in grams?`,
+        answer: String(total),
+        options: shuffle([String(total), ...wrongs.map(String)]),
+        barModel: null,
+        solution: [
+          `${kg} kg = ${kg * 1000} g.`,
+          `Add ${g} g: ${kg * 1000} + ${g} = ${total} g.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g2-money-01",
+    grade: 2,
+    tags: ["money"],
+    tier: 1,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      const c20 = rnd(1, 3);
+      const c10 = rnd(0, 2);
+      const c5 = rnd(0, 1);
+      const total = c20 * 20 + c10 * 10 + c5 * 5;
+      const wrongs = [total + 10, total - 10, total + 5];
+      return {
+        text: `Sam has ${c20} twenty-cent coin${c20 > 1 ? "s" : ""}, ${c10} ten-cent coin${c10 !== 1 ? "s" : ""} and ${c5} five-cent coin${c5 !== 1 ? "s" : ""}. How much money does he have?`,
+        answer: `${total}c`,
+        options: shuffle([`${total}c`, `${wrongs[0]}c`, `${wrongs[1]}c`, `${wrongs[2]}c`]),
+        barModel: null,
+        solution: [
+          `${c20} × 20c = ${c20 * 20}c.`,
+          `${c10} × 10c = ${c10 * 10}c; ${c5} × 5c = ${c5 * 5}c.`,
+          `Total = ${total}c.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g2-money-02",
+    grade: 2,
+    tags: ["money"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const price = rnd(20, 90);
+      const change = 100 - price;
+      return {
+        text: `An eraser costs ${price}c. You pay $1. How much change do you get?`,
+        answer: change,
+        options: null,
+        barModel: null,
+        solution: [
+          `$1 = 100c.`,
+          `Subtract: 100 - ${price} = ${change}c.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g2-operations-03",
+    grade: 2,
+    tags: ["operations"],
+    tier: 2,
+    kind: "input",
+    heuristic: "Draw a Model",
+    generate() {
+      const unit = 5;
+      const total = unit * rnd(10, 16);
+      const a = unit * rnd(3, 7);
+      const b = unit * rnd(2, 6);
+      if (a + b >= total) return this.generate();
+      const rest = total - a - b;
+      return {
+        text: `A basket has ${total} fruits. ${a} are apples and ${b} are oranges. The rest are pears. How many pears are there?`,
+        answer: rest,
+        options: null,
+        barModel: {
+          kind: "partwhole",
+          parts: [
+            { units: a / unit, label: "apples" },
+            { units: b / unit, label: "oranges" },
+            { units: rest / unit, label: "pears" }
+          ],
+          brace: { label: `${total} fruits` }
+        },
+        solution: [
+          `Apples + oranges = ${a} + ${b} = ${a + b}.`,
+          `Pears = ${total} - ${a + b} = ${rest}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g2-operations-04",
+    grade: 2,
+    tags: ["operations"],
+    tier: 2,
+    kind: "mc",
+    heuristic: "Draw a Model",
+    generate() {
+      const unitVal = rnd(5, 15);
+      const multiplier = rnd(3, 5);
+      const ans = unitVal * multiplier;
+      const wrongs = [ans + unitVal, ans - unitVal, unitVal];
+      return {
+        text: `Ali has $${unitVal}. Ben has ${multiplier} times as much money as Ali. How much money does Ben have?`,
+        answer: String(ans),
+        options: shuffle([String(ans), ...wrongs.map(String)]),
+        barModel: {
+          kind: "comparison",
+          rows: [
+            { label: "Ali", units: 1, unitLabel: `$${unitVal}` },
+            { label: "Ben", units: multiplier }
+          ],
+          brace: { label: "?" }
+        },
+        solution: [
+          `Ali's amount is 1 unit = $${unitVal}.`,
+          `Ben has ${multiplier} units: ${multiplier} × $${unitVal} = $${ans}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g2-operations-05",
+    grade: 2,
+    tags: ["operations"],
+    tier: 3,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const start = rnd(30, 80);
+      const removed = rnd(5, 20);
+      const added = rnd(10, 40);
+      const now = start - removed + added;
+      return {
+        text: `A box has ${start} crayons. ${removed} are removed and then ${added} are added. How many crayons are in the box now?`,
+        answer: now,
+        options: null,
+        barModel: null,
+        solution: [
+          `After removing: ${start} - ${removed} = ${start - removed}.`,
+          `After adding: ${start - removed} + ${added} = ${now}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g2-measurement-03",
+    grade: 2,
+    tags: ["measurement"],
+    tier: 3,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const m1 = rnd(1, 3);
+      const cm1 = rnd(10, 90);
+      const m2 = rnd(1, 3);
+      const cm2 = rnd(10, 90);
+      if (m1 === m2 && cm1 === cm2) return this.generate();
+      const len1 = m1 * 100 + cm1;
+      const len2 = m2 * 100 + cm2;
+      const longer = Math.max(len1, len2);
+      const shorter = Math.min(len1, len2);
+      return {
+        text: `Stick A is ${m1} m ${cm1} cm. Stick B is ${m2} m ${cm2} cm. How much longer is the longer stick?`,
+        answer: longer - shorter,
+        options: null,
+        barModel: null,
+        solution: [
+          `Convert both lengths to cm: ${len1} cm and ${len2} cm.`,
+          `Subtract: ${longer} - ${shorter} = ${longer - shorter} cm.`
+        ]
+      };
+    }
+  },
+  
+  // ---------- GRADE 3 ----------
+  
+  {
+    id: "g3-operations-01",
+    grade: 3,
+    tags: ["operations"],
+    tier: 1,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      const a = rnd(6, 9);
+      const b = rnd(2, 9);
+      const ans = a * b;
+      const wrongs = [];
+      while (wrongs.length < 3) {
+        const w = ans + rnd(-8, 8);
+        if (w === ans || w < 0 || wrongs.includes(w)) continue;
+        wrongs.push(w);
+      }
+      return {
+        text: `${a} × ${b} = ?`,
+        answer: String(ans),
+        options: shuffle([String(ans), ...wrongs.map(String)]),
+        barModel: null,
+        solution: [
+          `${a} × ${b} = ${ans}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-operations-02",
+    grade: 3,
+    tags: ["operations"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const d = rnd(6, 9);
+      const q = rnd(2, 9);
+      const total = d * q;
+      return {
+        text: `${total} ÷ ${d} = ?`,
+        answer: q,
+        options: null,
+        barModel: null,
+        solution: [
+          `Think: ${d} × ? = ${total}.`,
+          `${d} × ${q} = ${total}, so the answer is ${q}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-operations-03",
+    grade: 3,
+    tags: ["operations"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const packs = rnd(2, 6);
+      const per = rnd(6, 9);
+      const extra = rnd(5, 20);
+      const total = packs * per + extra;
+      return {
+        text: `There are ${packs} boxes of pencils. Each box has ${per} pencils, and there are ${extra} loose pencils. How many pencils are there altogether?`,
+        answer: total,
+        options: null,
+        barModel: null,
+        solution: [
+          `Pencils in boxes: ${packs} × ${per} = ${packs * per}.`,
+          `Total: ${packs * per} + ${extra} = ${total}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-money-01",
+    grade: 3,
+    tags: ["money"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const price = rnd(2000, 9500);
+      const change = 10000 - price;
+      return {
+        text: `A computer costs $${price}. You pay $10,000. How much change do you get?`,
+        answer: change,
+        options: null,
+        barModel: null,
+        solution: [
+          `Subtract the price from $10,000.`,
+          `$10,000 - $${price} = $${change}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-fractions-01",
+    grade: 3,
+    tags: ["fractions"],
+    tier: 1,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let n = rnd(1, 3);
+      let d = rnd(2, 5);
+      if (n >= d || gcd(n, d) !== 1) return this.generate();
+      const k = rnd(2, 4);
+      const correct = frac(n, d);
+      const wrongs = [
+        frac(n + 1, d + 1),
+        frac(n, d + 1),
+        frac(n + 1, d)
+      ];
+      return {
+        text: `Which fraction is equivalent to ${n * k}/${d * k}?`,
+        answer: correct,
+        options: shuffle([correct, ...wrongs]),
+        barModel: null,
+        solution: [
+          `Multiply numerator and denominator by ${k}.`,
+          `${n}/${d} = ${n * k}/${d * k} = ${correct}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-fractions-02",
+    grade: 3,
+    tags: ["fractions"],
+    tier: 2,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      const d = rnd(5, 9);
+      const a = rnd(2, d - 3);
+      const b = a + 2;
+      const correct = frac(a, d);
+      const opts = [
+        correct,
+        frac(b, d),
+        frac(a + 1, d),
+        frac(a, d + 1)
+      ];
+      const unique = [...new Set(opts)];
+      if (unique.length < 4) return this.generate();
+      return {
+        text: `Which fraction is the smallest: ${a}/${d}, ${b}/${d}, ${a + 1}/${d}, ${a}/${d + 1}?`,
+        answer: correct,
+        options: shuffle(unique),
+        barModel: null,
+        solution: [
+          `With the same denominator, the smaller numerator is the smaller fraction.`,
+          `${a}/${d} is smaller than ${b}/${d}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-fractions-03",
+    grade: 3,
+    tags: ["fractions"],
+    tier: 2,
+    kind: "input",
+    heuristic: "Units & Parts",
+    generate() {
+      const dens = [3, 4, 5, 6, 8];
+      const d = dens[rnd(0, dens.length - 1)];
+      const n = rnd(1, d - 1);
+      const mult = rnd(2, 8);
+      const total = d * mult;
+      const ans = n * mult;
+      return {
+        text: `There are ${total} balloons. ${n}/${d} of them are red. How many balloons are red?`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [
+          `Divide ${total} into ${d} equal parts: ${total} ÷ ${d} = ${mult}.`,
+          `${n} parts are red: ${n} × ${mult} = ${ans}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-measurement-01",
+    grade: 3,
+    tags: ["measurement"],
+    tier: 1,
+    kind: "input",
+    heuristic: "Before-After",
+    generate() {
+      const startMin = rnd(10, 30);
+      const dur = rnd(15, 30);
+      const endMin = startMin + dur;
+      return {
+        text: `A train trip starts at 2:${String(startMin).padStart(2, "0")} and ends at 2:${String(endMin).padStart(2, "0")}. How many minutes long is the trip?`,
+        answer: dur,
+        options: null,
+        barModel: null,
+        solution: [
+          `From ${startMin} minutes past 2 to ${endMin} minutes past 2.`,
+          `${endMin} - ${startMin} = ${dur} minutes.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-geometry-01",
+    grade: 3,
+    tags: ["geometry"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const s = rnd(3, 9);
+      const area = s * s;
+      return {
+        text: `What is the area of a square with side length ${s} cm?`,
+        answer: area,
+        options: null,
+        barModel: null,
+        solution: [
+          `Area of a square = side × side.`,
+          `${s} × ${s} = ${area} cm².`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-geometry-02",
+    grade: 3,
+    tags: ["geometry"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      const l = rnd(4, 12);
+      const w = rnd(3, l - 1);
+      const p = 2 * (l + w);
+      return {
+        text: `A rectangle is ${l} cm long and ${w} cm wide. What is its perimeter?`,
+        answer: p,
+        options: null,
+        barModel: null,
+        solution: [
+          `Perimeter = 2 × (length + width).`,
+          `2 × (${l} + ${w}) = ${p} cm.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-operations-04",
+    grade: 3,
+    tags: ["operations"],
+    tier: 3,
+    kind: "input",
+    heuristic: "Draw a Model",
+    generate() {
+      const boxes = rnd(5, 9);
+      const per = rnd(4, 8);
+      const extraGroups = rnd(1, 3);
+      const leftover = per * extraGroups;
+      const start = boxes * per + leftover;
+      return {
+        text: `A bakery packed ${boxes} boxes of ${per} muffins each. After selling some, ${leftover} muffins were left. How many muffins were there at first?`,
+        answer: start,
+        options: null,
+        barModel: {
+          kind: "partwhole",
+          parts: [
+            { units: boxes, label: `${boxes} boxes of ${per}` },
+            { units: extraGroups, label: "leftover" }
+          ],
+          brace: { label: "? muffins" }
+        },
+        solution: [
+          `Muffins packed: ${boxes} × ${per} = ${boxes * per}.`,
+          `Add leftover: ${boxes * per} + ${leftover} = ${start}.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-geometry-03",
+    grade: 3,
+    tags: ["geometry"],
+    tier: 3,
+    kind: "input",
+    heuristic: "Work Backwards",
+    generate() {
+      const w = rnd(3, 8);
+      const l = rnd(4, 12);
+      const area = w * l;
+      const p = 2 * (l + w);
+      return {
+        text: `A rectangle has area ${area} cm² and width ${w} cm. What is its perimeter?`,
+        answer: p,
+        options: null,
+        barModel: null,
+        solution: [
+          `Length = area ÷ width = ${area} ÷ ${w} = ${l} cm.`,
+          `Perimeter = 2 × (${l} + ${w}) = ${p} cm.`
+        ]
+      };
+    }
+  },
+  
+  {
+    id: "g3-operations-05",
+    grade: 3,
+    tags: ["operations"],
+    tier: 2,
+    kind: "input",
+    heuristic: "Draw a Model",
+    generate() {
+      const a = rnd(5, 9);
+      const b = rnd(2, 5);
+      const ans = a * b - a;
+      return {
+        text: `Shelf A has ${a} books. Shelf B has ${b} times as many books as Shelf A. How many more books are on Shelf B than Shelf A?`,
+        answer: ans,
+        options: null,
+        barModel: {
+          kind: "comparison",
+          rows: [
+            { label: "Shelf A", units: 1, unitLabel: `${a} books` },
+            { label: "Shelf B", units: b }
+          ],
+          brace: { label: "? more" }
+        },
+        solution: [
+          `Shelf B has ${b} × ${a} = ${a * b} books.`,
+          `Difference: ${a * b} - ${a} = ${ans} books.`
+        ]
+      };
+    }
+  },
+  // ---------- GRADE 4 ----------
+  {
+    id: "g4-number-01",
+    grade: 4,
+    tags: ["number"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(2, 9), b = rnd(2, 9);
+      let ans = a / gcd(a, b) * b;
+      if (ans > 100) return this.generate();
+      return {
+        text: `What is the lowest common multiple of ${a} and ${b}?`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [
+          `List multiples of ${a} and ${b}.`,
+          `The smallest common multiple is ${ans}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-number-02",
+    grade: 4,
+    tags: ["number"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let n = rnd(12, 60);
+      let count = 0;
+      for (let i = 1; i <= n; i++) if (n % i === 0) count++;
+      return {
+        text: `How many factors does ${n} have?`,
+        answer: count,
+        options: null,
+        barModel: null,
+        solution: [
+          `List all numbers that divide ${n} exactly.`,
+          `There are ${count} factors.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-fractions-01",
+    grade: 4,
+    tags: ["fractions"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let w1 = rnd(1, 4), w2 = rnd(1, 3);
+      let n1 = rnd(1, 5), n2 = rnd(1, 5), d = rnd(2, 8);
+      if (n1 >= d || n2 >= d) return this.generate();
+      let sumNum = n1 + n2;
+      let extra = Math.floor(sumNum / d);
+      let rem = sumNum % d;
+      let whole = w1 + w2 + extra;
+      let ans = rem === 0 ? String(whole) : `${whole} ${frac(rem, d)}`;
+      return {
+        text: `One jug has ${w1} ${n1}/${d} litres of juice. Another has ${w2} ${n2}/${d} litres. How many litres are there altogether?`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [
+          `Add the whole numbers and the fractions separately.`,
+          `${w1} + ${w2} = ${w1 + w2}, and ${n1}/${d} + ${n2}/${d} = ${sumNum}/${d} = ${extra > 0 ? extra + (rem > 0 ? " " + frac(rem, d) : "") : frac(sumNum, d)}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-fractions-02",
+    grade: 4,
+    tags: ["fractions"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let num = rnd(7, 19), d = rnd(2, 9);
+      if (num <= d || num % d === 0) return this.generate();
+      let w = Math.floor(num / d), r = num % d;
+      return {
+        text: `Write ${num}/${d} as a mixed number.`,
+        answer: `${w} ${frac(r, d)}`,
+        options: null,
+        barModel: null,
+        solution: [
+          `${d} goes into ${num} ${w} times with remainder ${r}.`,
+          `So ${num}/${d} = ${w} ${frac(r, d)}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-fractions-03",
+    grade: 4,
+    tags: ["fractions"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let d = rnd(3, 10), n = rnd(1, d - 1);
+      return {
+        text: `1 - ${n}/${d} = ?`,
+        answer: frac(d - n, d),
+        options: null,
+        barModel: null,
+        solution: [
+          `Think of 1 as ${d}/${d}.`,
+          `${d}/${d} - ${n}/${d} = ${frac(d - n, d)}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-decimals-01",
+    grade: 4,
+    tags: ["decimals"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(1, 99) / 100, b = rnd(1, 99) / 100;
+      let ans = +((a + b).toFixed(2));
+      return {
+        text: `${a.toFixed(2)} + ${b.toFixed(2)} = ?`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [
+          "Add the hundredths and carry if needed.",
+          `The total is ${ans.toFixed(2)}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-decimals-02",
+    grade: 4,
+    tags: ["decimals"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let places = rnd(1, 2);
+      let a = rnd(1, 99) / Math.pow(10, places);
+      let k = rnd(2, 9);
+      let ans = +((a * k).toFixed(2));
+      return {
+        text: `${a.toFixed(2)} × ${k} = ?`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [
+          "Multiply as whole numbers, then place the decimal point.",
+          `The product is ${ans.toFixed(2)}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-decimals-03",
+    grade: 4,
+    tags: ["decimals"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let q = rnd(1, 99) / 100;
+      let d = rnd(2, 9);
+      let dividend = +((q * d).toFixed(2));
+      let ans = +q.toFixed(2);
+      return {
+        text: `${dividend.toFixed(2)} ÷ ${d} = ?`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [
+          `Think: ${d} × ? = ${dividend.toFixed(2)}.`,
+          `The answer is ${ans.toFixed(2)}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-geometry-01",
+    grade: 4,
+    tags: ["geometry"],
+    tier: 1,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let a = rnd(20, 160);
+      let opts = new Set([String(a)]);
+      while (opts.size < 4) {
+        let d = a + rnd(-30, 30);
+        if (d > 0 && d < 180 && d !== a) opts.add(String(d));
+      }
+      return {
+        text: `What is the size of the angle shown on the protractor?  (${a}°)`,
+        answer: a,
+        options: shuffle([...opts]),
+        barModel: null,
+        solution: [
+          "Read the scale on the protractor carefully.",
+          `The angle measures ${a}°.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-geometry-02",
+    grade: 4,
+    tags: ["geometry"],
+    tier: 1,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let ans = "2";
+      let wrongs = ["1", "3", "4"];
+      return {
+        text: "How many pairs of parallel sides does a rectangle have?",
+        answer: ans,
+        options: shuffle([ans, ...wrongs]),
+        barModel: null,
+        solution: [
+          "A rectangle has opposite sides parallel.",
+          "There are 2 pairs of parallel sides."
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-geometry-03",
+    grade: 4,
+    tags: ["geometry"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let L = rnd(8, 15), W = rnd(6, 12);
+      let c = rnd(2, W - 2), d = rnd(2, L - 2);
+      let area = L * W - c * d;
+      return {
+        text: `A ${L} m by ${W} m rectangle has a ${c} m by ${d} m corner removed. What is the remaining area?`,
+        answer: area,
+        options: null,
+        barModel: null,
+        solution: [
+          `Area of whole rectangle = ${L} × ${W} = ${L * W} m².`,
+          `Subtract the removed ${c} × ${d} corner: ${L * W} - ${c * d} = ${area} m².`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-geometry-04",
+    grade: 4,
+    tags: ["geometry"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let L = rnd(8, 15), W = rnd(6, 12);
+      let c = rnd(2, W - 2), d = rnd(2, L - 2);
+      let perim = 2 * (L + W);
+      return {
+        text: `A ${L} m by ${W} m rectangle has a ${c} m by ${d} m corner removed. What is the perimeter of the remaining shape?`,
+        answer: perim,
+        options: null,
+        barModel: null,
+        solution: [
+          "The inner corner moves edges but does not change the overall boundary length.",
+          `Perimeter = 2 × (${L} + ${W}) = ${perim} m.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-data-01",
+    grade: 4,
+    tags: ["data"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(10, 50), b = rnd(10, 50), c = rnd(10, 50);
+      let total = a + b + c;
+      return {
+        text: `A bar graph shows books read by three classes: Class A = ${a}, Class B = ${b}, Class C = ${c}. How many books were read in total?`,
+        answer: total,
+        options: null,
+        barModel: null,
+        solution: [
+          "Add the values shown by the three bars.",
+          `${a} + ${b} + ${c} = ${total}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-data-02",
+    grade: 4,
+    tags: ["data"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(10, 50), b = rnd(10, 50), c = rnd(10, 50);
+      let max = Math.max(a, b, c), min = Math.min(a, b, c);
+      return {
+        text: `A table shows points scored by three teams: A = ${a}, B = ${b}, C = ${c}. What is the difference between the highest and lowest scores?`,
+        answer: max - min,
+        options: null,
+        barModel: null,
+        solution: [
+          `Highest = ${max}, lowest = ${min}.`,
+          `Difference = ${max} - ${min} = ${max - min}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-operations-01",
+    grade: 4,
+    tags: ["operations"],
+    tier: 3,
+    kind: "input",
+    heuristic: "Work Backwards",
+    generate() {
+      let pen = rnd(2, 8), qty = rnd(3, 9), paid = 10 * rnd(2, 5);
+      let cost = pen * qty;
+      if (cost >= paid) return this.generate();
+      let change = paid - cost;
+      return {
+        text: `Pens cost $${pen.toFixed(2)} each. Ali buys ${qty} pens and pays $${paid.toFixed(2)}. How much change does he receive?`,
+        answer: +(change.toFixed(2)),
+        options: null,
+        barModel: null,
+        solution: [
+          `Cost = $${pen.toFixed(2)} × ${qty} = $${cost.toFixed(2)}.`,
+          `Change = $${paid.toFixed(2)} - $${cost.toFixed(2)} = $${change.toFixed(2)}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-bar-01",
+    grade: 4,
+    tags: ["operations"],
+    tier: 2,
+    kind: "input",
+    heuristic: "Draw a Model",
+    generate() {
+      let u = rnd(3, 9);
+      let benUnits = rnd(2, 5);
+      let ali = u, ben = u * benUnits;
+      return {
+        text: `Ali has $${ali}. Ben has $${ben}. How much money do they have altogether?`,
+        answer: ali + ben,
+        options: null,
+        barModel: {
+          kind: "comparison",
+          rows: [
+            { label: "Ali", units: 1, unitLabel: `$${u}` },
+            { label: "Ben", units: benUnits }
+          ],
+          brace: { label: "?" }
+        },
+        solution: [
+          "Draw a comparison bar: Ben's bar is several copies of Ali's unit.",
+          `Total = $${ali} + $${ben} = $${ali + ben}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g4-bar-02",
+    grade: 4,
+    tags: ["fractions"],
+    tier: 3,
+    kind: "input",
+    heuristic: "Draw a Model",
+    generate() {
+      let W = rnd(30, 90);
+      if (W % 3 !== 0) return this.generate();
+      let rem = 2 * W / 3;
+      return {
+        text: `A ${W} m ribbon has one-third used for a craft project. How many metres of ribbon remain?`,
+        answer: rem,
+        options: null,
+        barModel: {
+          kind: "partwhole",
+          parts: [
+            { units: 1, label: "used" },
+            { units: 2, label: "?" }
+          ],
+          brace: { label: `${W} m` }
+        },
+        solution: [
+          "The ribbon is split into 3 equal parts; 1 part is used.",
+          `2 parts remain: 2/3 of ${W} = ${rem} m.`
+        ]
+      };
+    }
+  },
+  
+  // ---------- GRADE 5 ----------
+  {
+    id: "g5-fractions-01",
+    grade: 5,
+    tags: ["fractions"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let n = rnd(1, 5), d = rnd(2, 9), w = rnd(2, 12);
+      if (n >= d || gcd(n, d) > 1) return this.generate();
+      return {
+        text: `What is ${n}/${d} of ${w}?`,
+        answer: frac(n * w, d),
+        options: null,
+        barModel: null,
+        solution: [
+          `Multiply the numerator by the whole number: ${n} × ${w} = ${n * w}.`,
+          `The answer is ${frac(n * w, d)}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-fractions-02",
+    grade: 5,
+    tags: ["fractions"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let total = rnd(24, 60), d = rnd(2, 5), e = rnd(2, 5);
+      if (total % d !== 0) return this.generate();
+      let red = total / d;
+      let remaining = total - red;
+      if (remaining % e !== 0 || remaining <= 0) return this.generate();
+      let blue = remaining / e;
+      let green = remaining - blue;
+      return {
+        text: `A box contains ${total} balls. One-${d === 2 ? "half" : d === 3 ? "third" : d === 4 ? "quarter" : "fifth"} are red, and one-${e === 2 ? "half" : e === 3 ? "third" : e === 4 ? "quarter" : "fifth"} of the rest are blue. How many balls are green?`,
+        answer: green,
+        options: null,
+        barModel: null,
+        solution: [
+          `Red balls = ${total} ÷ ${d} = ${red}. Remaining = ${remaining}.`,
+          `Blue balls = ${remaining} ÷ ${e} = ${blue}. Green = ${remaining} - ${blue} = ${green}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-fractions-03",
+    grade: 5,
+    tags: ["fractions"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let d1 = rnd(2, 6), k = rnd(2, 4);
+      let d2 = d1 * k;
+      let n1 = rnd(1, d1 - 1), n2 = rnd(1, d2 - 1);
+      let num = n1 * k + n2;
+      if (num >= d2) return this.generate();
+      return {
+        text: `${n1}/${d1} + ${n2}/${d2} = ?`,
+        answer: frac(num, d2),
+        options: null,
+        barModel: null,
+        solution: [
+          `Rename ${n1}/${d1} as ${n1 * k}/${d2}.`,
+          `${n1 * k}/${d2} + ${n2}/${d2} = ${frac(num, d2)}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-fractions-04",
+    grade: 5,
+    tags: ["fractions"],
+    tier: 3,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let n = rnd(1, 5), d = rnd(2, 9);
+      if (n >= d || gcd(n, d) > 1) return this.generate();
+      let total = d * rnd(3, 8);
+      let ans = n * (total / d);
+      let wrongs = new Set();
+      while (wrongs.size < 3) {
+        let w = ans + rnd(-12, 12);
+        if (w > 0 && w !== ans) wrongs.add(String(w));
+      }
+      return {
+        text: `There are ${total} children in a hall. ${n}/${d} of them are girls. How many girls are there?`,
+        answer: ans,
+        options: shuffle([String(ans), ...wrongs]),
+        barModel: null,
+        solution: [
+          `Divide ${total} into ${d} equal parts: each part is ${total / d}.`,
+          `${n} parts are girls: ${n} × ${total / d} = ${ans}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-ratio-01",
+    grade: 5,
+    tags: ["ratio"],
+    tier: 1,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let a = rnd(2, 7), b = rnd(2, 7), k = rnd(2, 5);
+      let ans = `${a * k}:${b * k}`;
+      let wrongs = new Set();
+      while (wrongs.size < 3) {
+        let k2 = rnd(2, 5), k3 = rnd(2, 5);
+        if (k2 !== k || k3 !== k) {
+          let s = `${a * k2}:${b * k3}`;
+          if (s !== ans) wrongs.add(s);
+        }
+      }
+      return {
+        text: `Which ratio is equivalent to ${a}:${b}?`,
+        answer: ans,
+        options: shuffle([ans, ...wrongs]),
+        barModel: null,
+        solution: [
+          `Multiply both parts of ${a}:${b} by the same number.`,
+          `${a}:${b} = ${ans}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-ratio-02",
+    grade: 5,
+    tags: ["ratio"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let p = rnd(2, 5), q = rnd(2, 5);
+      if (gcd(p, q) > 1) return this.generate();
+      let total = (p + q) * rnd(5, 15);
+      let share = total / (p + q);
+      let larger = Math.max(p, q) * share;
+      return {
+        text: `$${total} is divided in the ratio ${p}:${q}. How much is the larger share?`,
+        answer: larger,
+        options: null,
+        barModel: null,
+        solution: [
+          `Each unit = $${total} ÷ ${p + q} = $${share}.`,
+          `Larger share = ${Math.max(p, q)} × $${share} = $${larger}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-ratio-03",
+    grade: 5,
+    tags: ["ratio"],
+    tier: 2,
+    kind: "input",
+    heuristic: "Draw a Model",
+    generate() {
+      let r1 = rnd(2, 5), r2 = rnd(2, 5);
+      if (r1 === r2) return this.generate();
+      let u = rnd(4, 12);
+      let total = u * (r1 + r2);
+      let smaller = u * Math.min(r1, r2);
+      return {
+        text: `Two amounts are in the ratio ${r1}:${r2}. Their total is $${total}. What is the smaller amount?`,
+        answer: smaller,
+        options: null,
+        barModel: {
+          kind: "comparison",
+          rows: [
+            { label: "First amount", units: r1, unitLabel: `$${u}` },
+            { label: "Second amount", units: r2 }
+          ],
+          brace: { label: `$${total}` }
+        },
+        solution: [
+          `Total units = ${r1} + ${r2} = ${r1 + r2}. Each unit = $${total} ÷ ${r1 + r2} = $${u}.`,
+          `Smaller amount = ${Math.min(r1, r2)} × $${u} = $${smaller}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-percentage-01",
+    grade: 5,
+    tags: ["percentage"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let p = [10, 20, 25, 50, 75][rnd(0, 4)];
+      let total = rnd(20, 120);
+      if ((p === 10 && total % 10 !== 0) ||
+          (p === 20 && total % 5 !== 0) ||
+          (p === 25 && total % 4 !== 0) ||
+          (p === 50 && total % 2 !== 0) ||
+          (p === 75 && total % 4 !== 0)) return this.generate();
+      let ans = total * p / 100;
+      return {
+        text: `What is ${p}% of ${total}?`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [
+          `Convert ${p}% to a fraction or decimal of ${total}.`,
+          `${p}% of ${total} = ${ans}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-data-01",
+    grade: 5,
+    tags: ["data"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let n1 = rnd(10, 40), n2 = rnd(10, 40), n3 = rnd(10, 40);
+      let avg = rnd(15, 40);
+      let fourth = avg * 4 - (n1 + n2 + n3);
+      if (fourth < 5 || fourth > 80) return this.generate();
+      return {
+        text: `The average of four numbers is ${avg}. Three of them are ${n1}, ${n2}, and ${n3}. What is the fourth number?`,
+        answer: fourth,
+        options: null,
+        barModel: null,
+        solution: [
+          `Total of four numbers = ${avg} × 4 = ${avg * 4}.`,
+          `Fourth number = ${avg * 4} - (${n1} + ${n2} + ${n3}) = ${fourth}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-geometry-01",
+    grade: 5,
+    tags: ["geometry"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let b = rnd(4, 12), h = rnd(3, 12);
+      if ((b * h) % 2 !== 0) return this.generate();
+      let area = b * h / 2;
+      return {
+        text: `A triangle has a base of ${b} cm and a height of ${h} cm. What is its area?`,
+        answer: area,
+        options: null,
+        barModel: null,
+        solution: [
+          `Area of triangle = ½ × base × height.`,
+          `½ × ${b} × ${h} = ${area} cm².`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-measurement-01",
+    grade: 5,
+    tags: ["measurement"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let l = rnd(3, 10), w = rnd(3, 10), h = rnd(3, 10);
+      let v = l * w * h;
+      return {
+        text: `A cuboid is ${l} cm long, ${w} cm wide and ${h} cm high. What is its volume?`,
+        answer: v,
+        options: null,
+        barModel: null,
+        solution: [
+          `Volume = length × width × height.`,
+          `${l} × ${w} × ${h} = ${v} cm³.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-bar-01",
+    grade: 5,
+    tags: ["ratio"],
+    tier: 3,
+    kind: "input",
+    heuristic: "Before-After",
+    generate() {
+      let u = rnd(10, 30);
+      let total = 8 * u;
+      let aliFirst = 5 * u, benFirst = 3 * u;
+      let transfer = u;
+      return {
+        text: `Ali and Ben had $${total} in total, in the ratio 5:3. After Ali gave Ben $${transfer}, they had equal amounts. How much did Ali have at first?`,
+        answer: aliFirst,
+        options: null,
+        barModel: {
+          kind: "comparison",
+          rows: [
+            { label: "Ali at first", units: 5, unitLabel: `$${u}` },
+            { label: "Ben at first", units: 3 },
+            { label: "Ali after", units: 4 },
+            { label: "Ben after", units: 4 }
+          ],
+          brace: { label: `$${total}` }
+        },
+        solution: [
+          "Total units before = 5 + 3 = 8. After equal shares = 4 + 4.",
+          `Ali gave 1 unit = $${transfer}, so 1 unit = $${u}. Ali at first = 5 × $${u} = $${aliFirst}.`
+        ]
+      };
+    }
+  },
+  {
+    id: "g5-bar-02",
+    grade: 5,
+    tags: ["fractions"],
+    tier: 3,
+    kind: "input",
+    heuristic: "Units & Parts",
+    generate() {
+      let u = rnd(10, 30);
+      let added = u;
+      let capacity = 5 * u;
+      return {
+        text: `A tank is 3/5 full of water. After adding ${added} litres, it is 4/5 full. What is the full capacity of the tank?`,
+        answer: capacity,
+        options: null,
+        barModel: {
+          kind: "partwhole",
+          parts: [
+            { units: 3, label: "water at first" },
+            { units: 1, label: `${added} L` },
+            { units: 1, label: "?" }
+          ],
+          brace: { label: "full tank" }
+        },
+        solution: [
+          `The increase from 3/5 to 4/5 is 1/5 of the tank, which equals ${added} L.`,
+          `Full capacity = 5 × ${added} = ${capacity} litres.`
+        ]
+      };
+    }
+  },
+  // ---------- GRADE 6 ----------
+  {
+    id: "g6-fractions-01",
+    grade: 6,
+    tags: ["fractions"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(2, 9), b = rnd(2, 9), c = rnd(2, 9), d = rnd(2, 9);
+      let num = a * d, den = b * c;
+      if (num % den === 0) return this.generate();
+      return {
+        text: `Evaluate ${a}/${b} ÷ ${c}/${d}. Give your answer as a fraction in simplest form.`,
+        answer: frac(num, den),
+        options: null,
+        barModel: null,
+        solution: [`Dividing by a fraction is the same as multiplying by its reciprocal: ${a}/${b} × ${d}/${c}.`, `Multiply: ${num}/${den} = ${frac(num, den)}.`]
+      };
+    }
+  },
+  {
+    id: "g6-ratio-01",
+    grade: 6,
+    tags: ["ratio"],
+    tier: 1,
+    kind: "mc",
+    heuristic: "Draw a Model",
+    generate() {
+      let a = rnd(2, 5), b = rnd(2, 5);
+      let unit = rnd(3, 8);
+      let total = (a + b) * unit;
+      let ans = a * unit;
+      let wrongs = [b * unit, total, unit, ans + unit, ans - unit].filter(x => x !== ans);
+      let opts = shuffle([String(ans), ...wrongs.slice(0, 3).map(String)]);
+      return {
+        text: `Red and blue marbles are in the ratio ${a}:${b}. There are ${total} marbles altogether. How many red marbles are there?`,
+        answer: ans.toFixed(2),
+        options: opts,
+        barModel: { kind: "comparison", rows: [{ label: "Red", units: a, unitLabel: `${unit}` }, { label: "Blue", units: b }], brace: { label: `${total}` } },
+        solution: [`Total parts = ${a} + ${b} = ${a + b}.`, `One part = ${total} ÷ ${a + b} = ${unit}. Red marbles = ${a} × ${unit} = ${ans}.`]
+      };
+    }
+  },
+  {
+    id: "g6-percentage-01",
+    grade: 6,
+    tags: ["percentage"],
+    tier: 1,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let price = rnd(20, 100) * 5;
+      let disc = rnd(10, 30);
+      let sale = price * (100 - disc) / 100;
+      let ans = +(sale).toFixed(2);
+      let wrongs = new Set();
+      const candidates = [price * disc / 100, price + price * disc / 100, price * (100 + disc) / 100, price - disc, price * disc / 100 + 10, price - price * disc / 100];
+      for (const c of candidates) { const s = c.toFixed(2); if (Math.abs(c - ans) > 0.01) wrongs.add(s); }
+      let opts = shuffle([ans.toFixed(2), ...[...wrongs].slice(0, 3)]);
+      return {
+        text: `A toy originally costs $${price}. It is discounted by ${disc}%. What is the sale price?`,
+        answer: ans,
+        options: opts,
+        barModel: null,
+        solution: [`Discount amount = $${price} × ${disc}% = $${(price * disc / 100).toFixed(2)}.`, `Sale price = $${price} − $${(price * disc / 100).toFixed(2)} = $${ans.toFixed(2)}.`]
+      };
+    }
+  },
+  {
+    id: "g6-speed-01",
+    grade: 6,
+    tags: ["speed"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let speed = rnd(30, 80);
+      let time = rnd(2, 5);
+      let dist = speed * time;
+      return {
+        text: `A car travels at ${speed} km/h for ${time} hours. How far does it travel?`,
+        answer: dist,
+        options: null,
+        barModel: null,
+        solution: [`Distance = Speed × Time.`, `${speed} km/h × ${time} h = ${dist} km.`]
+      };
+    }
+  },
+  {
+    id: "g6-geometry-01",
+    grade: 6,
+    tags: ["geometry"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let r = rnd(3, 12);
+      let area = +(3.14 * r * r).toFixed(2);
+      return {
+        text: `Find the area of a circle with radius ${r} cm. Use π = 3.14.`,
+        answer: area,
+        options: null,
+        barModel: null,
+        solution: [`Area = πr².`, `3.14 × ${r}² = 3.14 × ${r * r} = ${area} cm².`]
+      };
+    }
+  },
+  {
+    id: "g6-ratio-02",
+    grade: 6,
+    tags: ["ratio"],
+    tier: 2,
+    kind: "mc",
+    heuristic: "Before-After",
+    generate() {
+      let a = rnd(2, 4), b = rnd(2, 4);
+      let u = rnd(4, 12);
+      let redBefore = a * u, blueBefore = b * u;
+      let add = rnd(1, 3) * u;
+      let redAfter = redBefore, blueAfter = blueBefore + add;
+      let g = gcd(redAfter, blueAfter);
+      let newRatio = `${redAfter / g}:${blueAfter / g}`;
+      let wrongs = [`${a}:${b}`, `${redAfter}:${blueAfter + u}`, `${a + 1}:${b + 1}`, `${redAfter + u}:${blueAfter}`].filter(x => x !== newRatio);
+      let opts = shuffle([newRatio, ...wrongs.slice(0, 3)]);
+      return {
+        text: `Red and blue counters are in the ratio ${a}:${b}. There are ${redBefore + blueBefore} counters in total. ${add} blue counters are added. What is the new ratio of red to blue?`,
+        answer: newRatio,
+        options: opts,
+        barModel: { kind: "comparison", rows: [{ label: "Red before", units: a }, { label: "Blue before", units: b }, { label: "Red after", units: redAfter / u }, { label: "Blue after", units: blueAfter / u }], brace: { label: `${redBefore + blueBefore + add}` } },
+        solution: [`Before: red = ${a} × ${u} = ${redBefore}, blue = ${b} × ${u} = ${blueBefore}.`, `After: blue = ${blueBefore} + ${add} = ${blueAfter}. New ratio = ${redAfter}:${blueAfter} = ${newRatio}.`]
+      };
+    }
+  },
+  {
+    id: "g6-percentage-02",
+    grade: 6,
+    tags: ["percentage"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let base = rnd(40, 120) * 5;
+      let pct = rnd(10, 50);
+      let increase = rnd(0, 1) === 1;
+      let result = increase ? base * (100 + pct) / 100 : base * (100 - pct) / 100;
+      let ans = +(result).toFixed(2);
+      return {
+        text: `The price of a meal is $${base}. It is ${increase ? "increased" : "decreased"} by ${pct}%. What is the new price?`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [`Change = $${base} × ${pct}% = $${(base * pct / 100).toFixed(2)}.`, `New price = $${base} ${increase ? "+" : "−"} $${(base * pct / 100).toFixed(2)} = $${ans.toFixed(2)}.`]
+      };
+    }
+  },
+  {
+    id: "g6-speed-02",
+    grade: 6,
+    tags: ["speed"],
+    tier: 2,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let speed = rnd(30, 60);
+      let time = rnd(2, 5);
+      let dist = speed * time;
+      let ans = time;
+      let wrongs = new Set();
+      const candidates = [time * 60, dist / 60, speed / 10, time + 1, time - 1, dist / speed + 1];
+      for (const c of candidates) { if (c !== ans) wrongs.add(String(c)); }
+      let opts = shuffle([String(ans), ...[...wrongs].slice(0, 3)]);
+      return {
+        text: `A cyclist travels ${dist} km at ${speed} km/h. How many hours does the journey take?`,
+        answer: ans,
+        options: opts,
+        barModel: null,
+        solution: [`Time = Distance ÷ Speed.`, `${dist} ÷ ${speed} = ${ans} hours.`]
+      };
+    }
+  },
+  {
+    id: "g6-geometry-02",
+    grade: 6,
+    tags: ["geometry"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let r = rnd(3, 12);
+      let c = +(2 * 3.14 * r).toFixed(2);
+      return {
+        text: `Find the circumference of a circle with radius ${r} cm. Use π = 3.14.`,
+        answer: c,
+        options: null,
+        barModel: null,
+        solution: [`Circumference = 2πr.`, `2 × 3.14 × ${r} = ${c} cm.`]
+      };
+    }
+  },
+  {
+    id: "g6-data-01",
+    grade: 6,
+    tags: ["data"],
+    tier: 2,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let total = rnd(5, 20) * 10;
+      let fracVal = rnd(1, 4) / 10;
+      let count = total * fracVal;
+      let ans = +(fracVal * 360).toFixed(0);
+      let wrongs = [+(fracVal * 180).toFixed(0), +(fracVal * 100).toFixed(0), +(fracVal * 360 + 10).toFixed(0), +(fracVal * 360 - 10).toFixed(0)].filter(x => x !== ans);
+      let opts = shuffle([String(ans), ...wrongs.slice(0, 3).map(String)]);
+      return {
+        text: `In a pie chart, ${count} out of ${total} students chose pizza. What is the angle of the sector?`,
+        answer: ans,
+        options: opts,
+        barModel: null,
+        solution: [`Fraction = ${count}/${total} = ${fracVal}.`, `Angle = ${fracVal} × 360° = ${ans}°.`]
+      };
+    }
+  },
+  {
+    id: "g6-algebra-01",
+    grade: 6,
+    tags: ["algebra"],
+    tier: 3,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let x = rnd(2, 9);
+      let a = rnd(2, 5), b = rnd(1, 10);
+      let ans = a * x + b;
+      return {
+        text: `If x = ${x}, find the value of ${a}x + ${b}.`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [`Substitute x = ${x}.`, `${a} × ${x} + ${b} = ${a * x} + ${b} = ${ans}.`]
+      };
+    }
+  },
+  {
+    id: "g6-percentage-03",
+    grade: 6,
+    tags: ["percentage"],
+    tier: 3,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let price = rnd(50, 200) * 5;
+      let gst = 10;
+      let total = price * (100 + gst) / 100;
+      let ans = +(total).toFixed(2);
+      let wrongs = [+(price * 1.2).toFixed(2), +(price * 0.9).toFixed(2), +(price + gst).toFixed(2), +(price).toFixed(2)].filter(x => Math.abs(x - ans) > 0.01);
+      let opts = shuffle([String(ans), ...wrongs.slice(0, 3).map(String)]);
+      return {
+        text: `A bill is $${price} before a ${gst}% service charge. What is the total bill?`,
+        answer: ans,
+        options: opts,
+        barModel: null,
+        solution: [`Service charge = $${price} × ${gst}% = $${(price * gst / 100).toFixed(2)}.`, `Total = $${price} + $${(price * gst / 100).toFixed(2)} = $${ans.toFixed(2)}.`]
+      };
+    }
+  },
+  // ---------- GRADE 7 ----------
+  {
+    id: "g7-number-01",
+    grade: 7,
+    tags: ["number"],
+    tier: 1,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let a = rnd(-10, -2), b = rnd(1, 10);
+      let op = rnd(0, 1) === 0 ? "+" : "-";
+      let ans = op === "+" ? a + b : a - b;
+      let wrongs = new Set();
+      const candidates = [ans + 2, ans - 2, -ans, a + b, ans + b, a - b];
+      for (const c of candidates) { if (c !== ans) wrongs.add(String(c)); }
+      let opts = shuffle([String(ans), ...[...wrongs].slice(0, 3)]);
+      return {
+        text: `Evaluate ${a} ${op} ${b}.`,
+        answer: ans,
+        options: opts,
+        barModel: null,
+        solution: [`Start at ${a} on the number line.`, `Moving ${op === "+" ? "right" : "left"} by ${b} gives ${ans}.`]
+      };
+    }
+  },
+  {
+    id: "g7-algebra-01",
+    grade: 7,
+    tags: ["algebra"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let x = rnd(2, 6);
+      let a = rnd(2, 5), b = rnd(2, 5);
+      let ans = (a + b) * x;
+      return {
+        text: `Simplify and evaluate ${a}x + ${b}x when x = ${x}.`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [`Simplify: ${a}x + ${b}x = ${a + b}x.`, `Substitute x = ${x}: ${a + b} × ${x} = ${ans}.`]
+      };
+    }
+  },
+  {
+    id: "g7-algebra-02",
+    grade: 7,
+    tags: ["algebra"],
+    tier: 1,
+    kind: "input",
+    heuristic: "Work Backwards",
+    generate() {
+      let x = rnd(2, 12);
+      let a = rnd(2, 5), b = rnd(1, 10);
+      let rhs = a * x + b;
+      return {
+        text: `Solve for x: ${a}x + ${b} = ${rhs}.`,
+        answer: x,
+        options: null,
+        barModel: null,
+        solution: [`Subtract ${b} from both sides: ${a}x = ${rhs - b}.`, `Divide by ${a}: x = ${x}.`]
+      };
+    }
+  },
+  {
+    id: "g7-percentage-01",
+    grade: 7,
+    tags: ["percentage"],
+    tier: 1,
+    kind: "mc",
+    heuristic: "Work Backwards",
+    generate() {
+      let base = rnd(20, 80) * 100;
+      let pct = rnd(10, 50);
+      let total = base * (100 + pct) / 100;
+      let ans = base;
+      let wrongs = [total, base * pct / 100, base + pct, base - pct].filter(x => Math.abs(x - ans) > 0.01);
+      let opts = shuffle([String(ans), ...wrongs.slice(0, 3).map(String)]);
+      return {
+        text: `After a ${pct}% increase, a salary is $${total}. What was the original salary?`,
+        answer: ans,
+        options: opts,
+        barModel: null,
+        solution: [`$${total} represents ${100 + pct}% of the original.`, `Original = $${total} ÷ ${(100 + pct) / 100} = $${ans}.`]
+      };
+    }
+  },
+  {
+    id: "g7-geometry-01",
+    grade: 7,
+    tags: ["geometry"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let w = rnd(5, 12), h = rnd(4, 10);
+      let notch = rnd(2, Math.min(w, h) - 2);
+      let perimeter = 2 * (w + h) + 2 * notch;
+      return {
+        text: `A rectangle ${w} cm by ${h} cm has a square notch of side ${notch} cm cut from one corner. What is the perimeter of the remaining shape?`,
+        answer: perimeter,
+        options: null,
+        barModel: null,
+        solution: [`The original perimeter would be 2(${w} + ${h}) = ${2 * (w + h)} cm.`, `Cutting a notch adds two sides of length ${notch} cm, so total = ${2 * (w + h)} + 2×${notch} = ${perimeter} cm.`]
+      };
+    }
+  },
+  {
+    id: "g7-number-02",
+    grade: 7,
+    tags: ["number"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(-8, 8), b = rnd(-8, 8), c = rnd(-8, 8);
+      if (a === 0 || b === 0 || c === 0) return this.generate();
+      let ans = a * b + c;
+      return {
+        text: `Evaluate ${a} × ${b} + ${c}.`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [`First multiply: ${a} × ${b} = ${a * b}.`, `Then add ${c}: ${a * b} + ${c} = ${ans}.`]
+      };
+    }
+  },
+  {
+    id: "g7-algebra-03",
+    grade: 7,
+    tags: ["algebra"],
+    tier: 2,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let x = rnd(2, 6);
+      let a = rnd(2, 4), b = rnd(1, 5), c = rnd(1, 5);
+      let ans = a * x * x + b * x + c;
+      let wrongs = new Set();
+      const candidates = [a * x * x + b * x, a * x * x + c, a * x + b * x + c, ans + 1, a * x * x + b, ans - 1];
+      for (const c of candidates) { if (c !== ans) wrongs.add(String(c)); }
+      let opts = shuffle([String(ans), ...[...wrongs].slice(0, 3)]);
+      return {
+        text: `If x = ${x}, find the value of ${a}x² + ${b}x + ${c}.`,
+        answer: ans,
+        options: opts,
+        barModel: null,
+        solution: [`Substitute x = ${x}.`, `${a}×${x}² + ${b}×${x} + ${c} = ${a * x * x} + ${b * x} + ${c} = ${ans}.`]
+      };
+    }
+  },
+  {
+    id: "g7-algebra-04",
+    grade: 7,
+    tags: ["algebra"],
+    tier: 2,
+    kind: "input",
+    heuristic: "Work Backwards",
+    generate() {
+      let x = rnd(2, 10);
+      let a = rnd(2, 5), b = rnd(2, 5);
+      let c = a * x / b;
+      if (c % 1 !== 0) return this.generate();
+      return {
+        text: `Solve for x: ${a}x / ${b} = ${c}.`,
+        answer: x,
+        options: null,
+        barModel: null,
+        solution: [`Multiply both sides by ${b}: ${a}x = ${c * b}.`, `Divide by ${a}: x = ${x}.`]
+      };
+    }
+  },
+  {
+    id: "g7-ratio-01",
+    grade: 7,
+    tags: ["ratio"],
+    tier: 2,
+    kind: "mc",
+    heuristic: "Units & Parts",
+    generate() {
+      let rate = rnd(2, 5);
+      let time = rnd(3, 8);
+      let total = rate * time;
+      let ans = total;
+      let wrongs = new Set();
+      const candidates = [rate + time, rate * time + rate, rate * time - time, rate * 2 * time, rate * time + 1, rate * time - 1];
+      for (const c of candidates) { if (c !== ans) wrongs.add(String(c)); }
+      let opts = shuffle([String(ans), ...[...wrongs].slice(0, 3)]);
+      return {
+        text: `A machine produces ${rate} parts per minute. How many parts does it produce in ${time} minutes?`,
+        answer: ans,
+        options: opts,
+        barModel: { kind: "comparison", rows: [{ label: "1 min", units: 1, unitLabel: `${rate}` }, { label: `${time} min`, units: time }], brace: { label: `?` } },
+        solution: [`Rate × Time = Total.`, `${rate} parts/min × ${time} min = ${ans} parts.`]
+      };
+    }
+  },
+  {
+    id: "g7-geometry-02",
+    grade: 7,
+    tags: ["geometry"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let w = rnd(8, 15), h = rnd(6, 12);
+      let cutW = rnd(2, w - 3), cutH = rnd(2, h - 3);
+      let area = w * h - cutW * cutH;
+      return {
+        text: `A rectangle ${w} cm by ${h} cm has a smaller rectangle ${cutW} cm by ${cutH} cm removed from it. What is the remaining area?`,
+        answer: area,
+        options: null,
+        barModel: null,
+        solution: [`Area of large rectangle = ${w} × ${h} = ${w * h} cm².`, `Area removed = ${cutW} × ${cutH} = ${cutW * cutH} cm². Remaining = ${area} cm².`]
+      };
+    }
+  },
+  {
+    id: "g7-number-03",
+    grade: 7,
+    tags: ["number"],
+    tier: 3,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let n = rnd(105, 995);
+      let ans = Math.round(n / 10) * 10;
+      let wrongs = [ans + 10, ans - 10, n, Math.round(n / 100) * 100].filter(x => x !== ans);
+      let opts = shuffle([String(ans), ...wrongs.slice(0, 3).map(String)]);
+      return {
+        text: `Estimate ${n} to the nearest 10.`,
+        answer: ans,
+        options: opts,
+        barModel: null,
+        solution: [`Look at the units digit of ${n}.`, `If it is 5 or more, round up to ${ans}.`]
+      };
+    }
+  },
+  {
+    id: "g7-percentage-02",
+    grade: 7,
+    tags: ["percentage"],
+    tier: 3,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let original = rnd(100, 500) * 10;
+      let decrease = rnd(10, 30);
+      let afterDecrease = original * (100 - decrease) / 100;
+      let increase = rnd(10, 30);
+      let final = afterDecrease * (100 + increase) / 100;
+      let ans = +(final).toFixed(2);
+      return {
+        text: `A property valued at $${original} first decreases by ${decrease}%, then increases by ${increase}%. What is the final value?`,
+        answer: ans,
+        options: null,
+        barModel: null,
+        solution: [`After decrease: $${original} × ${(100 - decrease) / 100} = $${(afterDecrease).toFixed(2)}.`, `After increase: $${(afterDecrease).toFixed(2)} × ${(100 + increase) / 100} = $${ans.toFixed(2)}.`]
+      };
+    }
+  },
+  // ---------- GRADE 8 ----------
+  {
+    id: "g8-linear-01",
+    grade: 8,
+    tags: ["algebra"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(2, 9), x = rnd(2, 12), b = rnd(1, 20), c = a * x + b;
+      return {
+        text: "Solve for x: " + a + "x + " + b + " = " + c + ".",
+        answer: x,
+        options: null,
+        barModel: null,
+        solution: ["Subtract " + b + " from both sides.", "Divide both sides by " + a + "."]
+      };
+    }
+  },
+  {
+    id: "g8-inequality-02",
+    grade: 8,
+    tags: ["algebra"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(2, 5), x = rnd(2, 10), b = rnd(1, 10), c = a * x + b;
+      return {
+        text: "Solve " + a + "x + " + b + " ≤ " + c + ". What is the largest possible value of x?",
+        answer: x,
+        options: null,
+        barModel: null,
+        solution: ["Subtract " + b + " from both sides: " + a + "x ≤ " + (c - b) + ".", "Divide by " + a + " (positive, so the inequality stays the same): x ≤ " + x + ", so the largest value is " + x + "."]
+      };
+    }
+  },
+  {
+    id: "g8-expand-03",
+    grade: 8,
+    tags: ["algebra"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(2, 12), b = rnd(2, 12);
+      return {
+        text: "What is the coefficient of x in the expansion of (x + " + a + ")(x + " + b + ")?",
+        answer: a + b,
+        options: null,
+        barModel: null,
+        solution: ["Middle terms are " + a + "x and " + b + "x.", "Coefficient = " + a + " + " + b + " = " + (a + b) + "."]
+      };
+    }
+  },
+  {
+    id: "g8-probability-04",
+    grade: 8,
+    tags: ["probability"],
+    tier: 1,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let total = rnd(10, 30);
+      let red = rnd(1, total - 2);
+      let blue = total - red;
+      let correct = frac(red, total);
+      let wrongs = new Set();
+      const candidates = [frac(blue, total), (red + 1) + "/" + total, frac(red, blue), red + "/" + (total + 1), (red - 1) + "/" + total];
+      for (const c of candidates) { if (c !== correct) wrongs.add(String(c)); }
+      let options = shuffle([String(correct), ...[...wrongs].slice(0, 3)]);
+      return {
+        text: "A bag contains " + total + " counters: " + red + " red and the rest blue. What is the probability of picking a red counter?",
+        answer: String(correct),
+        options: options,
+        barModel: null,
+        solution: ["Probability = red / total = " + red + "/" + total + ".", "Simplify to " + correct + "."]
+      };
+    }
+  },
+  {
+    id: "g8-proportion-05",
+    grade: 8,
+    tags: ["ratio"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let k = rnd(2, 6), x1 = rnd(2, 5), y1 = k * x1, x2 = rnd(6, 12), y2 = k * x2;
+      return {
+        text: "y is directly proportional to x. When x = " + x1 + ", y = " + y1 + ". Find y when x = " + x2 + ".",
+        answer: y2,
+        options: null,
+        barModel: null,
+        solution: ["Find k = y / x = " + k + ".", "y = " + k + " * " + x2 + " = " + y2 + "."]
+      };
+    }
+  },
+  {
+    id: "g8-simultaneous-06",
+    grade: 8,
+    tags: ["algebra"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let x = rnd(2, 15), y = rnd(2, 15), s = x + y, d = x - y;
+      return {
+        text: "x + y = " + s + " and x - y = " + d + ". Find x.",
+        answer: x,
+        options: null,
+        barModel: null,
+        solution: ["Add the equations: 2x = " + (s + d) + ".", "Divide by 2: x = " + x + "."]
+      };
+    }
+  },
+  {
+    id: "g8-simultaneous-07",
+    grade: 8,
+    tags: ["algebra"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let x = rnd(2, 10), m = rnd(2, 4), c = rnd(1, 10), y = m * x + c, total = x + y;
+      return {
+        text: "y = " + m + "x + " + c + " and x + y = " + total + ". Find x.",
+        answer: x,
+        options: null,
+        barModel: null,
+        solution: ["Substitute y into x + y = " + total + ".", "Solve for x."]
+      };
+    }
+  },
+  {
+    id: "g8-pythagoras-08",
+    grade: 8,
+    tags: ["geometry"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
+      let t = triples[rnd(0, triples.length - 1)];
+      let k = rnd(1, 3);
+      let a = t[0] * k, b = t[1] * k, c = t[2] * k;
+      return {
+        text: "A right triangle has legs " + a + " and " + b + ". Find the hypotenuse.",
+        answer: c,
+        options: null,
+        barModel: null,
+        solution: ["Use a² + b² = c².", "c = sqrt(" + (a * a + b * b) + ") = " + c + "."]
+      };
+    }
+  },
+  {
+    id: "g8-pythagoras-09",
+    grade: 8,
+    tags: ["geometry"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
+      let t = triples[rnd(0, triples.length - 1)];
+      let k = rnd(1, 3);
+      let a = t[0] * k, b = t[1] * k, c = t[2] * k;
+      return {
+        text: "A right triangle has hypotenuse " + c + " and one leg " + a + ". Find the other leg.",
+        answer: b,
+        options: null,
+        barModel: null,
+        solution: ["Use b² = c² - a².", "b = sqrt(" + (c * c - a * a) + ") = " + b + "."]
+      };
+    }
+  },
+  {
+    id: "g8-proportion-10",
+    grade: 8,
+    tags: ["ratio"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(4, 9), b = rnd(4, 9), k = a * b;
+      let x1 = a, y1 = b;
+      let x2 = rnd(2, 12);
+      if (k % x2 !== 0 || x2 === x1) return this.generate();
+      let y2 = k / x2;
+      return {
+        text: "y is inversely proportional to x. When x = " + x1 + ", y = " + y1 + ". Find y when x = " + x2 + ".",
+        answer: y2,
+        options: null,
+        barModel: null,
+        solution: ["Find k = xy = " + k + ".", "y = " + k + " / " + x2 + " = " + y2 + "."]
+      };
+    }
+  },
+  {
+    id: "g8-linearword-11",
+    grade: 8,
+    tags: ["algebra"],
+    tier: 3,
+    kind: "input",
+    heuristic: "Work Backwards",
+    generate() {
+      let m = rnd(8, 30), d = rnd(2, 10), sum = 2 * m + d;
+      return {
+        text: "John is " + d + " years older than Mary. Their ages add to " + sum + ". How old is John?",
+        answer: m + d,
+        options: null,
+        barModel: null,
+        solution: ["Let Mary's age be x. Then John's age is x + " + d + ".", "x + (x + " + d + ") = " + sum + " gives x = " + m + ", so John is " + (m + d) + "."]
+      };
+    }
+  },
+  {
+    id: "g8-pythagorasword-12",
+    grade: 8,
+    tags: ["geometry"],
+    tier: 3,
+    kind: "input",
+    heuristic: "Draw a Model",
+    generate() {
+      let triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
+      let t = triples[rnd(0, triples.length - 1)];
+      let k = rnd(1, 3);
+      let a = t[0] * k, b = t[1] * k, c = t[2] * k;
+      return {
+        text: "A ladder of length " + c + " m leans against a wall with its base " + a + " m from the wall. How high up the wall does the ladder reach?",
+        answer: b,
+        options: null,
+        barModel: null,
+        solution: ["Sketch a right triangle.", "Use Pythagoras: height = sqrt(" + c + "² - " + a + "²) = " + b + "."]
+      };
+    }
+  },
+  // ---------- GRADE 9 ----------
+  {
+    id: "g9-quadratic-01",
+    grade: 9,
+    tags: ["algebra"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let p = rnd(2, 9), q = rnd(2, 9);
+      if (p === q) return this.generate();
+      let s = p + q, prod = p * q;
+      return {
+        text: "Solve x² - " + s + "x + " + prod + " = 0. What is the larger solution?",
+        answer: Math.max(p, q),
+        options: null,
+        barModel: null,
+        solution: ["Factor: (x - " + p + ")(x - " + q + ") = 0.", "Solutions are " + p + " and " + q + "."]
+      };
+    }
+  },
+  {
+    id: "g9-indices-02",
+    grade: 9,
+    tags: ["number"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let base = rnd(2, 5), e1 = rnd(2, 6), e2 = rnd(2, 6);
+      return {
+        text: "Simplify " + base + "^" + e1 + " × " + base + "^" + e2 + " as " + base + " to the power of what?",
+        answer: e1 + e2,
+        options: null,
+        barModel: null,
+        solution: ["When multiplying, add indices.", e1 + " + " + e2 + " = " + (e1 + e2) + "."]
+      };
+    }
+  },
+  {
+    id: "g9-gradient-03",
+    grade: 9,
+    tags: ["algebra"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let x1 = rnd(-5, 5), y1 = rnd(-5, 5), m = rnd(-4, 4);
+      if (m === 0) return this.generate();
+      let dx = rnd(1, 4), dy = m * dx;
+      let x2 = x1 + dx, y2 = y1 + dy;
+      return {
+        text: "Find the gradient of the line through (" + x1 + "," + y1 + ") and (" + x2 + "," + y2 + ").",
+        answer: m,
+        options: null,
+        barModel: null,
+        solution: ["Gradient = (y2 - y1) / (x2 - x1).", "(" + y2 + " - " + y1 + ") / (" + x2 + " - " + x1 + ") = " + m + "."]
+      };
+    }
+  },
+  {
+    id: "g9-similarity-04",
+    grade: 9,
+    tags: ["geometry"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(2, 8), k = rnd(2, 5), b = a * k;
+      return {
+        text: "Two similar shapes have corresponding sides " + a + " cm and " + b + " cm. What is the scale factor from the smaller to the larger?",
+        answer: k,
+        options: null,
+        barModel: null,
+        solution: ["Scale factor = larger / smaller.", b + " / " + a + " = " + k + "."]
+      };
+    }
+  },
+  {
+    id: "g9-trig-05",
+    grade: 9,
+    tags: ["geometry"],
+    tier: 1,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let angles = [30, 45, 60];
+      let angle = angles[rnd(0, angles.length - 1)];
+      let ratio = ["sin", "cos", "tan"][rnd(0, 2)];
+      let rad = angle * Math.PI / 180;
+      let val;
+      if (ratio === "sin") val = Math.sin(rad);
+      else if (ratio === "cos") val = Math.cos(rad);
+      else val = Math.tan(rad);
+      return {
+        text: "Find " + ratio + " " + angle + "° to 2 decimal places.",
+        answer: +(val).toFixed(2),
+        options: null,
+        barModel: null,
+        solution: ["Use a calculator in degree mode.", ratio + " " + angle + "° = " + +(val).toFixed(2) + "."]
+      };
+    }
+  },
+  {
+    id: "g9-quadratic-06",
+    grade: 9,
+    tags: ["algebra"],
+    tier: 2,
+    kind: "mc",
+    heuristic: null,
+    generate() {
+      let p = rnd(2, 9), q = rnd(2, 9);
+      if (p === q) return this.generate();
+      let s = p + q, prod = p * q;
+      let correct = Math.min(p, q);
+      let wrong1 = Math.max(p, q);
+      let wrong2 = s;
+      let wrong3 = prod;
+      let options = shuffle([String(correct), String(wrong1), String(wrong2), String(wrong3)]);
+      return {
+        text: "One solution of x² - " + s + "x + " + prod + " = 0 is:",
+        answer: String(correct),
+        options: options,
+        barModel: null,
+        solution: ["Factor: (x - " + p + ")(x - " + q + ") = 0.", "The solutions are " + p + " and " + q + "."]
+      };
+    }
+  },
+  {
+    id: "g9-indices-07",
+    grade: 9,
+    tags: ["number"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let base = rnd(2, 4), m = rnd(2, 4), n = rnd(2, 3), p = rnd(1, 5);
+      let exp = m * n - p;
+      if (exp <= 0) return this.generate();
+      return {
+        text: "Simplify (" + base + "^" + m + ")^" + n + " ÷ " + base + "^" + p + " as " + base + " to the power of what?",
+        answer: exp,
+        options: null,
+        barModel: null,
+        solution: ["Power of a power: multiply " + m + " and " + n + ".", "Then subtract " + p + ": " + (m * n) + " - " + p + " = " + exp + "."]
+      };
+    }
+  },
+  {
+    id: "g9-similarity-08",
+    grade: 9,
+    tags: ["geometry"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let a = rnd(3, 8), b = rnd(3, 8), k = rnd(2, 4);
+      return {
+        text: "Two triangles are similar. The first has sides " + a + " cm and " + b + " cm. The second triangle has a side corresponding to " + a + " cm equal to " + (a * k) + " cm. Find the side corresponding to " + b + " cm.",
+        answer: b * k,
+        options: null,
+        barModel: null,
+        solution: ["Scale factor = " + (a * k) + " / " + a + " = " + k + ".", "Corresponding side = " + b + " × " + k + " = " + (b * k) + "."]
+      };
+    }
+  },
+  {
+    id: "g9-distance-09",
+    grade: 9,
+    tags: ["algebra"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let x1 = rnd(-5, 5), y1 = rnd(-5, 5), dx = rnd(1, 6), dy = rnd(1, 6);
+      let x2 = x1 + dx, y2 = y1 + dy;
+      let dist = +(Math.hypot(dx, dy)).toFixed(2);
+      return {
+        text: "Find the distance between (" + x1 + "," + y1 + ") and (" + x2 + "," + y2 + ") to 2 decimal places.",
+        answer: dist,
+        options: null,
+        barModel: null,
+        solution: ["Distance = sqrt((" + dx + ")² + (" + dy + ")²).", "= " + dist + "."]
+      };
+    }
+  },
+  {
+    id: "g9-trig-10",
+    grade: 9,
+    tags: ["geometry"],
+    tier: 2,
+    kind: "input",
+    heuristic: null,
+    generate() {
+      let opp = rnd(3, 9), adj = rnd(4, 12);
+      let angle = +(Math.atan(opp / adj) * 180 / Math.PI).toFixed(2);
+      return {
+        text: "In a right triangle, the side opposite angle θ is " + opp + " and the adjacent side is " + adj + ". Find θ to 2 decimal places.",
+        answer: angle,
+        options: null,
+        barModel: null,
+        solution: ["tan θ = opposite / adjacent = " + opp + "/" + adj + ".", "θ = arctan(" + (opp / adj) + ") = " + angle + "°."]
+      };
+    }
+  },
+  {
+    id: "g9-quadraticword-11",
+    grade: 9,
+    tags: ["algebra"],
+    tier: 3,
+    kind: "input",
+    heuristic: "Draw a Model",
+    generate() {
+      let w = rnd(2, 12), d = rnd(2, 8), area = w * (w + d);
+      return {
+        text: "A rectangle is " + d + " m longer than it is wide. Its area is " + area + " m². Find its width.",
+        answer: w,
+        options: null,
+        barModel: null,
+        solution: ["Let width = w. Length = w + " + d + ".", "w(w + " + d + ") = " + area + " gives w = " + w + "."]
+      };
+    }
+  },
+  {
+    id: "g9-coordinate-12",
+    grade: 9,
+    tags: ["algebra"],
+    tier: 3,
+    kind: "input",
+    heuristic: "Look for Patterns",
+    generate() {
+      let m = rnd(2, 5), x1 = rnd(-3, 4), y1 = rnd(-3, 4), x2 = rnd(5, 10);
+      let y2 = m * (x2 - x1) + y1;
+      return {
+        text: "A straight line has gradient " + m + " and passes through (" + x1 + "," + y1 + "). Find its y-coordinate when x = " + x2 + ".",
+        answer: y2,
+        options: null,
+        barModel: null,
+        solution: ["Use y - y1 = m(x - x2).", "y = " + m + "(" + x2 + " - " + x1 + ") + " + y1 + " = " + y2 + "."]
+      };
+    }
+  }
+
+];
+
+/* ========================= QUESTION ENGINE ========================= */
+function renderBarModel(bm) {
+  if (!bm) return '';
+  if (bm.kind === 'comparison') {
+    let html = '<div class="bar-model">';
+    const colors = ['#FFD23F','#4D96FF','#6BCB77'];
+    for (let i=0;i<bm.rows.length;i++) {
+      const row = bm.rows[i];
+      html += '<div class="bar-row"><div class="bar-label">' + (row.label||'') + '</div><div class="bar-units">';
+      for (let u=0;u<row.units;u++) html += '<div class="bar-unit" style="background:' + (colors[i%colors.length]) + '">' + (row.unitLabel||'') + '</div>';
+      if (row.extra) html += '<div class="bar-unit extra">' + row.extra + '</div>';
+      html += '</div></div>';
+    }
+    if (bm.brace) html += '<div class="bar-row"><div class="bar-label"></div><div class="brace-right">' + bm.brace.label + '</div></div>';
+    html += '</div>';
+    return html;
+  }
+  if (bm.kind === 'partwhole') {
+    let html = '<div class="bar-model"><div class="partwhole-bar">';
+    const colors = ['#FFD23F','#4D96FF','#6BCB77','#A06CD5'];
+    for (let i=0;i<bm.parts.length;i++) {
+      const p = bm.parts[i];
+      html += '<div class="part-segment" style="width:' + (p.units*34) + 'px;background:' + colors[i%colors.length] + '">' + (p.label||'') + '</div>';
+    }
+    html += '</div>';
+    if (bm.brace) html += '<div class="center" style="font-weight:800;margin-top:4px">' + bm.brace.label + '</div>';
+    html += '</div>';
+    return html;
+  }
+  return '';
+}
+
+function checkAnswer(input, answer) {
+  if (input === undefined || input === null) return false;
+  const s = String(input).trim().replace(/−/g, '-').replace(/,/g, '');
+  if (s === '') return false;
+  const ansStr = String(answer).trim().replace(/−/g, '-');
+  const ansVal = parseFrac(ansStr);
+  let inpVal = parseFrac(s);
+  if (isNaN(inpVal)) {
+    // forgive typed units/symbols: "$45", "45c", "36°", "12 cm", "8.5 kg" ...
+    const stripped = s.replace(/^\$\s*/, '')
+      .replace(/\s*(cents?|c|cm[23²³]?|mm|km\/h|km|kg|g|m[23²³]?|l|litres?|liters?|min(?:utes)?|h|hours?|°|degrees?|\$)\.?$/i, '');
+    inpVal = parseFrac(stripped);
+  }
+  if (!isNaN(ansVal) && !isNaN(inpVal)) {
+    if (Number.isInteger(ansVal) && Number.isInteger(inpVal)) return inpVal === ansVal;
+    return Math.abs(inpVal - ansVal) <= 0.01;
+  }
+  return s.toLowerCase() === ansStr.toLowerCase();
+}
+
+function pickQuestion(grade, wantedTier, regionTags, save) {
+  const mastery = save.mastery || {};
+  const missedPool = save.missedPool || [];
+  // adaptive tier adjustment
+  let tier = wantedTier;
+  const tag = regionTags && regionTags[0];
+  if (tag && mastery[tag] !== undefined && wantedTier !== 3) {
+    if (mastery[tag] < 0) tier = Math.max(1, wantedTier - 1);
+    else if (mastery[tag] >= 6 && wantedTier === 1 && rnd(1,3) === 1) tier = 2;
+  }
+  // missed pool re-practice (only templates matching the current grade)
+  if (missedPool.length && Math.random() < 0.3) {
+    const idx = missedPool.findIndex(id => {
+      const t = QUESTION_TEMPLATES.find(q => q.id === id);
+      return t && t.grade === grade;
+    });
+    if (idx >= 0) {
+      const t = QUESTION_TEMPLATES.find(q => q.id === missedPool[idx]);
+      missedPool.splice(idx, 1);
+      return { template: t, instance: t.generate(), tier: t.tier };
+    }
+  }
+  let pool = QUESTION_TEMPLATES.filter(q => q.grade === grade && q.tier === tier);
+  if (regionTags && regionTags.length) {
+    const tagged = pool.filter(q => q.tags.some(tag => regionTags.includes(tag)));
+    if (tagged.length) pool = tagged;
+  }
+  if (!pool.length) pool = QUESTION_TEMPLATES.filter(q => q.grade === grade);
+  if (!pool.length) pool = QUESTION_TEMPLATES.filter(q => q.grade === 5);
+  const t = pool[rnd(0, pool.length - 1)];
+  return { template: t, instance: t.generate(), tier: t.tier };
+}
+
+function addMissed(save, templateId) {
+  const pool = save.missedPool || [];
+  if (!pool.includes(templateId)) { pool.push(templateId); if (pool.length > 20) pool.shift(); }
+  save.missedPool = pool;
+}
+
+function updateMastery(save, tag, correct) {
+  save.mastery = save.mastery || {};
+  save.mastery[tag] = (save.mastery[tag] || 0) + (correct ? 1 : -2);
+  save.mastery[tag] = clamp(save.mastery[tag], -4, 10);
+}
+
+/* ========================= SAVE SYSTEM ========================= */
+function defaultSave() {
+  return {
+    v: 1, grade: 5, sound: true,
+    coins: 100, items: { primeball: 5, greatball: 0, ultraball: 0, potion: 2, superpotion: 0, revive: 0 },
+    team: [], box: [],
+    dex: {}, shinyCaught: [],
+    badges: 0,
+    progress: { region: 1, node: 0, nodeWins: 0, champion: false, postgame: false },
+    mastery: {},
+    missedPool: [],
+    stats: { solved: 0, correct: 0, bestStreak: 0, battles: 0 },
+    daily: { last: null, streak: 0 },
+    sessionStreak: 0,
+    seenHowTo: false
+  };
+}
+function storageAvailable() {
+  try {
+    const k = '__mathamon_test__';
+    localStorage.setItem(k, '1');
+    localStorage.removeItem(k);
+    return true;
+  } catch (e) { return false; }
+}
+function loadSave() {
+  if (!storageAvailable()) return defaultSave();
+  try {
+    const raw = localStorage.getItem('mathamon_save_v1');
+    if (!raw) return defaultSave();
+    const s = JSON.parse(raw);
+    if (!s || typeof s !== 'object' || s.v !== 1) return defaultSave();
+    const def = defaultSave();
+    for (const k in def) if (!(k in s)) s[k] = def[k];
+    if (!s.items) s.items = def.items;
+    if (!s.progress) s.progress = def.progress;
+    if (!s.stats) s.stats = def.stats;
+    if (!s.daily) s.daily = def.daily;
+    if (!s.mastery) s.mastery = {};
+    if (!s.missedPool) s.missedPool = [];
+    return s;
+  } catch (e) { return defaultSave(); }
+}
+function saveGame() { if (!storageAvailable()) return; try { localStorage.setItem('mathamon_save_v1', JSON.stringify(G.save)); } catch (e) {} }
+
+function dailyCheck(save) {
+  const today = new Date().toISOString().slice(0,10);
+  if (save.daily.last === today) return 0; // already claimed today
+  if (save.daily.last) {
+    const last = new Date(save.daily.last + 'T00:00:00');
+    const now = new Date(today + 'T00:00:00');
+    const diff = Math.round((now - last) / 86400000);
+    if (diff === 1) { save.daily.streak = (save.daily.streak || 0) + 1; }
+    else if (diff > 1) { save.daily.streak = 1; }
+    // diff 0 means same day, no change
+  } else { save.daily.streak = 1; }
+  save.daily.last = today;
+  const bonus = Math.min(10 * (save.daily.streak || 1), 50);
+  if (bonus > 0) {
+    save.coins += bonus;
+    return bonus;
+  }
+  return 0;
+}
+
+/* ========================= STATE ========================= */
+const G = { screen: 'TITLE', save: defaultSave(), battle: null, audioCtx: null, muted: false, busy: false };
+
+function navigate(screen) {
+  G.screen = screen;
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById('screen-' + screen.toLowerCase()).classList.add('active');
+  const nav = document.querySelector('.bottom-nav');
+  if (nav && !['MAP','DEX','TEAM','SHOP','SETTINGS'].includes(screen)) nav.remove();
+  render();
+}
+
+function el(id) { return document.getElementById(id); }
+function showModal(html, opts={}) {
+  el('modal').innerHTML = html;
+  el('modal-back').classList.add('active');
+  const close = () => { el('modal-back').classList.remove('active'); if (opts.onClose) opts.onClose(); };
+  el('modal-back').onclick = (e) => { if (e.target === el('modal-back')) close(); };
+  el('modal').querySelectorAll('[data-modal-close]').forEach(b => b.onclick = close);
+}
+function closeModal() { el('modal-back').classList.remove('active'); }
+
+/* ========================= SOUND ========================= */
+function initAudio() {
+  if (G.audioCtx) return;
+  try { G.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+}
+function sfx(name) {
+  if (!G.save.sound || G.muted || !G.audioCtx) return;
+  if (G.audioCtx.state === 'suspended') G.audioCtx.resume();
+  const ctx = G.audioCtx;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  if (name === 'click') { osc.type='sine'; osc.frequency.setValueAtTime(660, now); gain.gain.setValueAtTime(.15, now); gain.gain.exponentialRampToValueAtTime(.001, now+.04); osc.start(now); osc.stop(now+.04); }
+  else if (name === 'correct') {
+    [523.25,659.25,783.99].forEach((f,i)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='square'; o.frequency.setValueAtTime(f,now+i*.09); g.gain.setValueAtTime(.12,now+i*.09); g.gain.exponentialRampToValueAtTime(.001,now+i*.09+.08); o.connect(g); g.connect(ctx.destination); o.start(now+i*.09); o.stop(now+i*.09+.08); });
+  }
+  else if (name === 'wrong') { osc.type='sawtooth'; osc.frequency.setValueAtTime(140, now); gain.gain.setValueAtTime(.2, now); gain.gain.exponentialRampToValueAtTime(.001, now+.25); osc.start(now); osc.stop(now+.25); }
+  else if (name === 'hit') { osc.type='square'; osc.frequency.setValueAtTime(80, now); gain.gain.setValueAtTime(.2, now); gain.gain.exponentialRampToValueAtTime(.001, now+.12); osc.start(now); osc.stop(now+.12); }
+  else if (name === 'catch') {
+    [523.25,659.25,783.99,1046.5].forEach((f,i)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='square'; o.frequency.setValueAtTime(f,now+i*.08); g.gain.setValueAtTime(.12,now+i*.08); g.gain.exponentialRampToValueAtTime(.001,now+i*.08+.12); o.connect(g); g.connect(ctx.destination); o.start(now+i*.08); o.stop(now+i*.08+.12); });
+  }
+  else if (name === 'levelup') {
+    [392,523.25,659.25].forEach((f,i)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='square'; o.frequency.setValueAtTime(f,now+i*.1); g.gain.setValueAtTime(.12,now+i*.1); g.gain.exponentialRampToValueAtTime(.001,now+i*.1+.12); o.connect(g); g.connect(ctx.destination); o.start(now+i*.1); o.stop(now+i*.1+.12); });
+  }
+  else if (name === 'badge') {
+    [261.63,329.63,392,523.25,392,523.25].forEach((f,i)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='square'; o.frequency.setValueAtTime(f,now+i*.1); g.gain.setValueAtTime(.12,now+i*.1); g.gain.exponentialRampToValueAtTime(.001,now+i*.1+.12); o.connect(g); g.connect(ctx.destination); o.start(now+i*.1); o.stop(now+i*.1+.12); });
+  }
+}
+
+/* ========================= CONFETTI ========================= */
+function confetti() {
+  const root = el('overlay-root');
+  root.classList.add('active');
+  const colors = ['#FF6B35','#4D96FF','#6BCB77','#FFD23F','#A06CD5','#4ECDC4'];
+  for (let i=0;i<24;i++) {
+    const d = document.createElement('div'); d.className='confetti-piece'; d.style.left=rnd(0,100)+'%';
+    d.style.background=colors[rnd(0,colors.length-1)]; d.style.animationDelay=(Math.random()*.8)+'s';
+    d.style.transform='rotate('+rnd(0,360)+'deg)'; root.appendChild(d);
+    setTimeout(()=>d.remove(), 2600);
+  }
+  setTimeout(()=>root.classList.remove('active'), 2600);
+}
+
+/* ========================= RENDERERS ========================= */
+function render() {
+  initAudio();
+  const save = G.save;
+  if (G.screen === 'TITLE') renderTitle(save);
+  else if (G.screen === 'GRADE') renderGrade(save);
+  else if (G.screen === 'STARTER') renderStarter(save);
+  else if (G.screen === 'MAP') renderMap(save);
+  else if (G.screen === 'BATTLE') renderBattle(G.save);
+  else if (G.screen === 'DEX') renderDex(save);
+  else if (G.screen === 'TEAM') renderTeam(save);
+  else if (G.screen === 'SHOP') renderShop(save);
+  else if (G.screen === 'SETTINGS') renderSettings(save);
+  else if (G.screen === 'ENDING') renderEnding(save);
+}
+
+function renderTitle(save) {
+  const hasSave = save.team && save.team.length;
+  el('screen-title').innerHTML = `
+    <div class="flex-col items-center" style="flex:1;justify-content:center;gap:18px;padding-bottom:80px">
+      <div class="title-logo">MATHAMON</div>
+      <div style="font-family:Fredoka;font-weight:700;color:var(--ink-soft);font-size:1.2rem">Solve. Battle. Catch 'em all.</div>
+      <div style="font-size:4rem;animation:float 2.5s ease-in-out infinite">🐶 🐟 🦎</div>
+      <div class="btn-row" style="margin-top:24px;width:100%;max-width:320px;flex-direction:column">
+        ${hasSave ? '<button class="btn" data-action="continue" style="width:100%">Continue</button>' : ''}
+        <button class="btn" data-action="newgame" style="width:100%">New Game</button>
+        <button class="btn secondary" data-action="howto" style="width:100%">📖 How to Play</button>
+      </div>
+      <div class="panel center" style="max-width:320px;margin-top:12px;font-size:.95rem;color:var(--ink-soft)">
+        A Pokémon-style battle math game for Grades 2–9.<br>Timers count UP — never down!
+      </div>
+    </div>`;
+}
+
+function renderGrade(save) {
+  const teasers = {
+    2:'×÷ tables · money · bar models', 3:'fractions · area/perimeter · 2-step problems',
+    4:'factors · decimals · angles', 5:'ratios · percentages · volume',
+    6:'speed · circles · algebra', 7:'negative numbers · equations · estimation',
+    8:'Pythagoras · simultaneous · probability', 9:'quadratics · trig · similarity'
+  };
+  let html = '<div class="center" style="margin:20px 0"><h1>Pick your grade</h1><p style="color:var(--ink-soft)">This sets the math difficulty.</p></div>';
+  html += '<div class="grid-2">';
+  for (let g=2;g<=9;g++) {
+    html += `<button class="btn" data-action="grade" data-grade="${g}" style="flex-direction:column;align-items:flex-start;background:#fff;color:var(--ink);border:2px solid var(--border);box-shadow:0 4px 0 var(--border)">
+      <span style="font-size:1.3rem">Grade ${g}</span><span style="font-family:Nunito;font-weight:400;font-size:.8rem;color:var(--ink-soft)">${teasers[g]}</span>
+    </button>`;
+  }
+  html += '</div>';
+  el('screen-grade').innerHTML = html;
+}
+
+function renderStarter(save) {
+  el('screen-starter').innerHTML = `
+    <div class="center" style="margin:20px 0"><h1>Choose your starter</h1></div>
+    <div class="grid-3">${STARTERS.map(id => {
+      const sp = SPECIES_BY_ID[id];
+      const stats = ['hp','atk','def','spd'];
+      return `<button class="panel" data-action="starter" data-id="${id}" style="cursor:pointer;border:2px solid var(--border);padding:14px 8px">
+        <div style="font-size:72px;line-height:1">${sp.emoji}</div>
+        <div style="font-family:Fredoka;font-weight:700;font-size:1.2rem;margin:6px 0">${sp.name}</div>
+        <span class="type-chip" style="background:${typeColor(sp.type)}">${sp.type}</span>
+        <div style="margin-top:10px;font-size:.8rem">
+          ${stats.map(st => `<div class="stat-row"><span>${st.toUpperCase()}</span><div class="stat-bar"><div style="width:${Math.min(100,sp[st])}%;background:${typeColor(sp.type)}"></div></div></div>`).join('')}
+        </div>
+      </button>`;
+    }).join('')}</div>`;
+}
+
+function renderMap(save) {
+  const region = save.progress.region;
+  const node = save.progress.node;
+  const nodeWins = save.progress.nodeWins;
+  const badges = save.badges;
+  const dexPercent = Math.round(Object.keys(save.dex).filter(k => save.dex[k]==='caught').length / 24 * 100);
+  const bonus = G.dailyBonus || 0;
+  let html = '';
+  if (bonus > 0) { html += `<div class="daily-banner active">🔥 Day ${save.daily.streak} streak! +${bonus} coins</div>`; G.dailyBonus = 0; }
+  html += `<div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <div><strong>Trainer</strong><br><span style="color:var(--ink-soft)">Grade ${save.grade}</span></div>
+    <div>🪙 ${save.coins}</div>
+    <div>🔥 ${save.daily.streak}</div>
+    <div>${[1,2,3,4].map(i => `<span class="badge-slot ${i<=badges?'earned':''}">${i<=badges?'⭐':''}</span>`).join('')}</div>
+    <div>📖 ${dexPercent}%</div>
+  </div>`;
+  // Map nodes
+  html += '<div class="map-scroll">';
+  const prog = save.progress;
+  const routeCleared = (rid, n) => (prog.region > rid || (prog.region === rid && prog.node > n)) ? 3
+    : (prog.region === rid && prog.node === n ? nodeWins : 0);
+  const allNodes = [];
+  REGIONS.slice(0, 4).forEach((r, ri) => {
+    const rid = r.id;
+    for (let rn = 0; rn < 2; rn++) {
+      allNodes.push({type:'route', region:rid, n:rn, label:`Route ${rid}${rn ? 'B' : 'A'}`,
+        locked: !(prog.region > rid || (prog.region === rid && prog.node >= rn)),
+        icon:'🌿', cleared: routeCleared(rid, rn)});
+    }
+    allNodes.push({type:'gym', region:rid, label:r.leader,
+      locked: !(prog.region > rid || (prog.region === rid && prog.node >= 2)),
+      icon:r.leaderEmoji, badge:r.badge});
+    if (ri < 3) allNodes.push({type:'hub', label:'Math Center', locked: !(prog.region > rid), icon:'🏥'});
+  });
+  if (save.badges >= 4) allNodes.push({type:'route', region:5, n:0, label:'Puzzle Peaks Wilds', locked:false, icon:'⛰️', cleared:null});
+  allNodes.push({type:'tournament', label:'Grand Tournament', locked: save.badges < 4, icon:'🏆'});
+  allNodes.forEach((n, i) => {
+    const isCurrent = (n.type==='route' && n.region===prog.region && n.n===prog.node)
+      || (n.type==='gym' && n.region===prog.region && prog.node>=2)
+      || (n.type==='tournament' && save.badges>=4 && !prog.champion);
+    html += `<div class="region-node ${isCurrent?'active':''} ${n.locked?'locked':''}" data-action="mapnode" data-locked="${n.locked?1:0}" data-type="${n.type}" data-region="${n.region||0}" data-n="${n.n||0}" style="${isCurrent?'box-shadow:0 0 0 4px var(--primary-d)':''}">
+      ${n.locked?'🔒':n.icon}
+    </div>`;
+    html += `<div style="font-size:.78rem;color:var(--ink-soft);margin-top:-18px;text-align:center">${n.locked?'':(n.label||'')}${n.type==='route' && !n.locked && n.cleared!==null ? ` · ${n.cleared}/3` : ''}</div>`;
+    if (i < allNodes.length - 1) html += '<div class="node-line" style="height:28px"></div>';
+  });
+  html += '</div>';
+  el('screen-map').innerHTML = html;
+  renderBottomNav('map');
+}
+
+function renderBottomNav(active) {
+  const existing = document.querySelector('.bottom-nav');
+  if (existing) existing.remove();
+  const nav = document.createElement('div'); nav.className = 'bottom-nav';
+  const items = [
+    {id:'map',label:'Map',icon:'🗺️'},
+    {id:'team',label:'Team',icon:'🎒'},
+    {id:'dex',label:'Dex',icon:'📖'},
+    {id:'shop',label:'Shop',icon:'🛒'},
+    {id:'settings',label:'Settings',icon:'⚙️'}
+  ];
+  nav.innerHTML = items.map(it => `<button class="nav-btn ${it.id===active?'active':''}" data-action="nav" data-screen="${it.id.toUpperCase()}"><span class="icon">${it.icon}</span>${it.label}</button>`).join('');
+  el('game').appendChild(nav);
+}
+
+function renderDex(save) {
+  const caught = Object.keys(save.dex).filter(k => save.dex[k]==='caught').length;
+  const pct = Math.round(caught/24*100);
+  let html = `<div class="panel center"><h2>Mathadex</h2><div>${caught}/24 caught (${pct}%)</div></div>`;
+  html += '<div class="grid-3">';
+  for (const sp of SPECIES) {
+    const state = save.dex[sp.id];
+    const shiny = save.shinyCaught.includes(sp.id);
+    const cls = !state ? 'unseen' : (state==='seen' ? 'seen' : 'caught');
+    html += `<button class="panel dex-card ${cls}" data-action="dexdetail" data-id="${sp.id}" style="cursor:pointer">
+      <div style="font-size:48px;line-height:1">${!state?'❓':sp.emoji}</div>
+      <div style="font-family:Fredoka;font-weight:700;font-size:.9rem;margin-top:6px">${!state?'???':sp.name}</div>
+      ${shiny?'<div>⭐</div>':''}
+    </button>`;
+  }
+  html += '</div>';
+  el('screen-dex').innerHTML = html;
+  renderBottomNav('dex');
+}
+
+function renderTeam(save) {
+  let html = '<div class="panel center"><h2>Your Team</h2><p style="color:var(--ink-soft);font-size:.9rem">Tap a Mathamon to swap with box or use an item.</p></div>';
+  html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px">';
+  for (let i=0;i<4;i++) {
+    const m = save.team[i];
+    if (!m) { html += `<div class="panel center" style="color:var(--ink-soft);aspect-ratio:1;display:flex;align-items:center;justify-content:center">Empty</div>`; continue; }
+    const sp = SPECIES_BY_ID[m.speciesId];
+    html += `<button class="panel" data-action="teamdetail" data-idx="${i}" style="cursor:pointer;${m.hp<=0?'border-color:var(--bad)':''}">
+      <div style="font-size:48px;line-height:1;${m.shiny?'filter:drop-shadow(0 0 8px gold)':''}">${sp.emoji}</div>
+      <div style="font-family:Fredoka;font-weight:700">${m.nickname||sp.name} Lv${m.level}</div>
+      <div class="hp-bar-wrap"><div class="hp-bar ${m.hp/m.maxHp<.2?'red':m.hp/m.maxHp<.5?'yellow':''}" style="width:${Math.max(0,m.hp/m.maxHp*100)}%"></div></div>
+      <div style="font-size:.75rem;color:var(--ink-soft)">${m.hp}/${m.maxHp} HP</div>
+    </button>`;
+  }
+  html += '</div>';
+  if (save.box.length) {
+    html += '<div class="panel"><h3 class="mb-8">Box</h3>' + save.box.map((m,i) => {
+      const sp = SPECIES_BY_ID[m.speciesId];
+      return `<button class="panel item-card" data-action="boxdetail" data-idx="${i}" style="cursor:pointer;padding:10px">
+        <span style="font-size:32px">${sp.emoji}</span>
+        <span style="font-family:Fredoka;font-weight:700">${sp.name} Lv${m.level}</span>
+        <span class="btn small" style="min-height:32px;padding:6px 10px">Swap</span>
+      </button>`;
+    }).join('') + '</div>';
+  }
+  el('screen-team').innerHTML = html;
+  renderBottomNav('team');
+}
+
+function renderShop(save) {
+  let html = `<div class="panel center"><h2>Shop</h2><div style="font-size:1.3rem">🪙 ${save.coins}</div></div>`;
+  html += '<div style="display:flex;flex-direction:column;gap:10px">';
+  for (const key in ITEMS) {
+    const it = ITEMS[key];
+    const owned = save.items[key] || 0;
+    const can = save.coins >= it.price;
+    html += `<div class="panel item-card">
+      <span style="font-size:36px">${it.emoji}</span>
+      <div style="flex:1"><div style="font-family:Fredoka;font-weight:700">${it.name}</div><div style="font-size:.8rem;color:var(--ink-soft)">Owned: ${owned}</div></div>
+      <div style="font-weight:800">🪙 ${it.price}</div>
+      <button class="btn small ${can?'':'secondary'}" data-action="buy" data-item="${key}" ${can?'':'disabled'}>Buy</button>
+    </div>`;
+  }
+  html += '</div>';
+  el('screen-shop').innerHTML = html;
+  renderBottomNav('shop');
+}
+
+function renderSettings(save) {
+  const topics = [...new Set(QUESTION_TEMPLATES.filter(q=>q.grade===save.grade).flatMap(q=>q.tags))];
+  let html = '<div class="panel center"><h2>Settings</h2></div>';
+  html += `<div class="panel"><h3 class="mb-8">Grade</h3><div class="grid-3">`;
+  for (let g=2;g<=9;g++) html += `<button class="btn small ${g===save.grade?'gold':''}" data-action="setgrade" data-grade="${g}">Grade ${g}</button>`;
+  html += `</div></div>`;
+  html += `<div class="panel"><h3 class="mb-8">Sound</h3><button class="btn ${save.sound?'good':'secondary'}" data-action="togglesound">${save.sound?'🔊 Sound ON':'🔇 Sound OFF'}</button></div>`;
+  html += `<div class="panel"><h3 class="mb-8">Report Card</h3>`;
+  for (const tag of topics) {
+    const m = save.mastery[tag] || 0;
+    let stars = m >= 6 ? 3 : m >= 2 ? 2 : m >= 0 ? 1 : 0;
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0"><span style="text-transform:capitalize">${tag}</span><span class="star-display">${'★'.repeat(stars)}<span class="empty-star">${'★'.repeat(3-stars)}</span></span></div>`;
+  }
+  html += '</div>';
+  html += `<div class="panel"><h3 class="mb-8">Help</h3><button class="btn secondary" data-action="howto" style="width:100%">📖 How to Play</button></div>`;
+  html += `<div class="panel"><button class="btn bad" data-action="resetsave" style="width:100%">Reset Save</button></div>`;
+  el('screen-settings').innerHTML = html;
+  renderBottomNav('settings');
+}
+
+function renderEnding(save) {
+  const acc = save.stats.solved ? Math.round(save.stats.correct / save.stats.solved * 100) : 0;
+  el('screen-ending').innerHTML = `
+    <div class="flex-col items-center" style="flex:1;justify-content:center;gap:16px;text-align:center">
+      <div style="font-size:4rem">🏆</div>
+      <h1 class="title-logo">CHAMPION!</h1>
+      <p>You are the MATHAMON CHAMPION!</p>
+      <div class="panel" style="width:100%;max-width:360px;text-align:left">
+        <div class="stat-row"><span>Problems solved</span><strong>${save.stats.solved}</strong></div>
+        <div class="stat-row"><span>Accuracy</span><strong>${acc}%</strong></div>
+        <div class="stat-row"><span>Best streak</span><strong>${save.stats.bestStreak}</strong></div>
+        <div class="stat-row"><span>Battles won</span><strong>${save.stats.battles}</strong></div>
+      </div>
+      <button class="btn" data-action="backtomap" style="width:100%;max-width:320px">Back to Map</button>
+    </div>`;
+}
+
+/* ========================= BATTLE ENGINE ========================= */
+function createMathamon(speciesId, level, shiny) {
+  const sp = SPECIES_BY_ID[speciesId];
+  const maxHp = hpAtLevel(sp.hp, level);
+  return { speciesId, level, xp: xpNeeded(level), hp: maxHp, maxHp, shiny: !!shiny, nickname: null };
+}
+
+function spawnWild(regionId, forceLevel) {
+  const region = REGIONS.find(r => r.id === regionId);
+  // post-game legendary chance
+  if (regionId === 5 && Math.random() < 0.15) {
+    const level = forceLevel || rnd(region.wildLevels[0], region.wildLevels[1]);
+    return createMathamon(24, level, Math.random() < 0.05);
+  }
+  const pool = REGION_WILDS[regionId] || [];
+  const weights = pool.map(p => p.r==='common'?60:(p.r==='uncommon'?30:(p.r==='rare'?10:5)));
+  const total = weights.reduce((a,b)=>a+b,0);
+  let roll = rnd(1,total), idx=0;
+  for (let i=0;i<weights.length;i++){ roll-=weights[i]; if (roll<=0){idx=i;break;} }
+  const entry = pool[idx];
+  const sp = SPECIES_BY_ID[entry.id];
+  const level = forceLevel || rnd(region.wildLevels[0], region.wildLevels[1]);
+  const shiny = Math.random() < 0.05;
+  return createMathamon(entry.id, level, shiny);
+}
+
+function startBattle(type, regionId, opponentTeam, isGym) {
+  sfx('click');
+  const save = G.save;
+  const team = save.team;
+  const active = team.find(m => m.hp > 0);
+  if (!active) { healTeam(save); }
+  const enemy = opponentTeam ? createMathamon(opponentTeam[0].speciesId, opponentTeam[0].level, false) : spawnWild(regionId);
+  G.battle = {
+    type, regionId, isGym: !!isGym,
+    playerTeam: team, enemyTeam: opponentTeam, enemyTeamIdx: 0,
+    active: team.find(m => m.hp > 0),
+    enemy: enemy,
+    state: 'INTRO', message: '',
+    question: null, questionStart: 0,
+    captureBall: null,
+    pendingEvolutions: [],
+    leaderDialogue: (isGym || type === 'tournament') ? LEADER_DIALOGUE[regionId] : null
+  };
+  navigate('BATTLE');
+  setTimeout(() => {
+    G.battle.state = 'PLAYER_CHOOSE';
+    G.battle.message = opponentTeam
+      ? `A trainer sent out ${SPECIES_BY_ID[G.battle.enemy.speciesId].name}!`
+      : `Wild ${SPECIES_BY_ID[G.battle.enemy.speciesId].name} appeared!`;
+    if (G.battle.leaderDialogue) G.battle.message = `${REGIONS[regionId-1].leader}: "${G.battle.leaderDialogue}"`;
+  if (G.battle.type !== 'gym' && G.battle.type !== 'tournament' && G.battle.type !== 'rival') {
+    if (!G.save.dex[G.battle.enemy.speciesId]) G.save.dex[G.battle.enemy.speciesId] = 'seen';
+    saveGame();
+  }
+    renderBattle(G.save);
+  }, 800);
+}
+
+function calcDamage(attacker, defender, move, isPlayer) {
+  const atkSp = SPECIES_BY_ID[attacker.speciesId];
+  const defSp = SPECIES_BY_ID[defender.speciesId];
+  const moveType = move.neutral ? atkSp.type : (move.type || atkSp.type);
+  const mult = typeMult(moveType, defSp.type);
+  const a = statAtLevel(atkSp.atk, attacker.level);
+  const d = statAtLevel(defSp.def, defender.level);
+  let dmg = Math.floor((((2 * attacker.level / 5 + 2) * move.power * a / d) / 50 + 2) * mult);
+  if (isPlayer) {
+    let speedMult = 1, streakMult = 1, badgeMult = 1;
+    if (G.battle.speedTime) {
+      const par = G.battle.questionTier === 3 ? 90 : (G.battle.questionTier === 2 ? 45 : 20);
+      if (G.battle.speedTime < par / 3) speedMult = 1.5;
+      else if (G.battle.speedTime < par) speedMult = 1.2;
+    }
+    if (G.save.sessionStreak >= 10) streakMult = 1.5;
+    else if (G.save.sessionStreak >= 5) streakMult = 1.25;
+    else if (G.save.sessionStreak >= 3) streakMult = 1.1;
+    badgeMult = 1 + 0.05 * G.save.badges;
+    dmg = Math.floor(dmg * speedMult * streakMult * badgeMult);
+    if (attacker.shiny) dmg = Math.floor(dmg * 1.2);
+    G.battle.lastSpeedMult = speedMult;
+  }
+  return Math.max(1, dmg);
+}
+
+function animateAttack(attackerIsPlayer, callback) {
+  const aEl = document.getElementById(attackerIsPlayer ? 'battle-player-sprite' : 'battle-enemy-sprite');
+  const dEl = document.getElementById(attackerIsPlayer ? 'battle-enemy-sprite' : 'battle-player-sprite');
+  if (aEl) { aEl.style.setProperty('--lunge-x', attackerIsPlayer ? '24px' : '-24px'); aEl.style.animation = 'lunge .3s ease'; }
+  setTimeout(() => {
+    if (aEl) aEl.style.animation = '';
+    if (dEl) { dEl.style.animation = 'hitShake .35s ease'; dEl.classList.add('flash'); setTimeout(()=>{dEl.style.animation='';dEl.classList.remove('flash');},350); }
+    if (callback) callback();
+  }, 300);
+}
+
+function showDamageNumber(targetId, amount, crit) {
+  const t = el(targetId);
+  if (!t) return;
+  const rect = t.getBoundingClientRect();
+  const d = document.createElement('div'); d.className = 'damage-number' + (crit?' crit':'');
+  d.textContent = amount; d.style.left = (rect.left + rect.width/2) + 'px'; d.style.top = rect.top + 'px';
+  document.body.appendChild(d); setTimeout(()=>d.remove(), 900);
+}
+
+function enemyMove() {
+  const b = G.battle;
+  const enemySp = SPECIES_BY_ID[b.enemy.speciesId];
+  const moves = knownMoves(b.enemy.speciesId, b.enemy.level);
+  // weighted random
+  const weights = moves.map(m => m.tier===1?.5:(m.tier===2?.35:.15));
+  const total = weights.reduce((a,b)=>a+b,0);
+  let roll = Math.random()*total, move=moves[0];
+  for (let i=0;i<weights.length;i++){ roll-=weights[i]; if (roll<=0){move=moves[i];break;} }
+  b.message = `${enemySp.name} used ${move.name}!`;
+  renderBattle(G.save);
+  // dodge chance
+  const playerSp = SPECIES_BY_ID[b.active.speciesId];
+  const dodge = clamp(5 + (playerSp.spd - enemySp.spd)/2, 5, 25);
+  setTimeout(() => {
+    if (Math.random()*100 < dodge) {
+      b.message = `${b.active.nickname||playerSp.name} dodged!`;
+      sfx('hit');
+      renderBattle(G.save);
+      setTimeout(() => endEnemyTurn(), 900);
+    } else {
+      const dmg = calcDamage(b.enemy, b.active, move, false);
+      animateAttack(false, () => {
+        sfx('hit'); showDamageNumber('battle-player-sprite', dmg, false);
+        b.active.hp = Math.max(0, b.active.hp - dmg);
+        renderBattle(G.save);
+        if (b.active.hp <= 0) { setTimeout(() => handlePlayerFaint(), 800); }
+        else { setTimeout(() => endEnemyTurn(), 900); }
+      });
+    }
+  }, 600);
+}
+
+function endEnemyTurn() {
+  const b = G.battle;
+  if (!b) return;
+  b.state = 'PLAYER_CHOOSE';
+  b.message = `What will ${SPECIES_BY_ID[b.active.speciesId].name} do?`;
+  renderBattle(G.save);
+}
+
+function handlePlayerFaint() {
+  const b = G.battle;
+  b.message = `${SPECIES_BY_ID[b.active.speciesId].name} fainted!`;
+  renderBattle(G.save);
+  setTimeout(() => {
+    const next = b.playerTeam.find(m => m.hp > 0);
+    if (!next) { handleDefeat(); }
+    else { b.active = next; b.state = 'PLAYER_CHOOSE'; b.message = `Go, ${SPECIES_BY_ID[next.speciesId].name}!`; renderBattle(G.save); }
+  }, 1200);
+}
+
+function handleDefeat() {
+  const save = G.save;
+  save.coins = Math.floor(save.coins * 0.8);
+  healTeam(save);
+  save.stats.battles++;
+  G.battle = null;
+  saveGame();
+  showModal(`<div class="center"><h2>Defeated!</h2><p>Your team was healed at the Math Center. You lost 20% of your coins.</p><button class="btn" data-modal-close>OK</button></div>`, {onClose:()=>navigate('MAP')});
+}
+
+function handleVictory() {
+  const save = G.save;
+  const b = G.battle;
+  const enemySp = SPECIES_BY_ID[b.enemy.speciesId];
+  const xpGain = 20 + 8 * b.enemy.level;
+  const coinGain = 10 + 2 * b.enemy.level;
+  save.coins += coinGain;
+  save.stats.battles++;
+  // XP to active
+  const wasLevel = b.active.level;
+  b.active.xp += xpGain;
+  b.active.level = levelFromXp(b.active.xp);
+  const newLevel = b.active.level;
+  b.message = `${enemySp.name} was defeated! +${xpGain} XP, +${coinGain} coins`;
+  renderBattle(G.save);
+  setTimeout(() => {
+    if (newLevel > wasLevel) {
+      b.active.maxHp = hpAtLevel(SPECIES_BY_ID[b.active.speciesId].hp, newLevel);
+      b.active.hp = b.active.maxHp;
+      sfx('levelup');
+      b.message = `${SPECIES_BY_ID[b.active.speciesId].name} grew to level ${newLevel}!`;
+      renderBattle(G.save);
+      const evoTo = SPECIES_BY_ID[b.active.speciesId].evolvesTo;
+      if (evoTo && newLevel >= SPECIES_BY_ID[b.active.speciesId].evolveLv) b.pendingEvolutions.push(b.active);
+    }
+    setTimeout(() => {
+      if (b.pendingEvolutions.length) { runEvolutionChallenge(); }
+      else { victoryContinue(); }
+    }, b.pendingEvolutions.length?500:1200);
+  }, newLevel > wasLevel ? 1200 : 500);
+}
+
+function victoryContinue() {
+  const b = G.battle;
+  if (!b) return;
+  // trainer battles: send out the next team member before finishing
+  if (b.enemyTeam && b.enemyTeamIdx < b.enemyTeam.length - 1) {
+    b.enemyTeamIdx++;
+    const next = b.enemyTeam[b.enemyTeamIdx];
+    b.enemy = createMathamon(next.speciesId, next.level, false);
+    b.captureBall = null;
+    const who = b.isGym ? REGIONS[b.regionId-1].leader : (b.type === 'tournament' ? 'Champion Prima' : 'The trainer');
+    b.message = `${who} sent out ${SPECIES_BY_ID[b.enemy.speciesId].name}!`;
+    b.state = 'PLAYER_CHOOSE';
+    renderBattle(G.save);
+    return;
+  }
+  finishBattleVictory();
+}
+
+function finishBattleVictory() {
+  const save = G.save;
+  const b = G.battle;
+  // gym/tournament progression
+  if (b.isGym) {
+    save.badges = Math.max(save.badges, Math.min(b.regionId, 4));
+    save.coins += 100;
+    if (b.regionId >= 4) save.progress.championReady = true;
+    save.progress.region = Math.min(b.regionId + 1, 5);
+    save.progress.node = 0; save.progress.nodeWins = 0;
+    saveGame();
+    sfx('badge'); confetti();
+    showModal(`<div class="center"><h2>🏅 ${REGIONS[b.regionId-1].badge} earned!</h2><p>You defeated ${REGIONS[b.regionId-1].leader}!</p><button class="btn" data-modal-close>Awesome!</button></div>`, {onClose:()=>{G.battle=null;navigate('MAP');}});
+    return;
+  }
+  if (b.type === 'tournament') {
+    save.progress.champion = true;
+    saveGame();
+    sfx('badge'); confetti();
+    G.tournamentQueue = null;
+    showModal(`<div class="center"><h2>🏆 Champion!</h2><p>You defeated Champion Prima!</p><button class="btn" data-modal-close>See ending</button></div>`, {onClose:()=>{G.battle=null;navigate('ENDING');}});
+    return;
+  }
+  if (b.type === 'rival' && b.isTournamentSequence && G.tournamentQueue && G.tournamentQueue.length) {
+    saveGame();
+    setTimeout(() => { G.battle = null; startNextTournamentBattle(); }, 800);
+    return;
+  }
+  // route progress (only on the current progression node; replays don't advance)
+  if (b.type === 'route') {
+    if (b.isProgress) {
+      save.progress.nodeWins++;
+      if (save.progress.nodeWins >= 3) {
+        save.progress.node++;
+        save.progress.nodeWins = 0;
+      }
+    }
+    saveGame();
+  }
+  G.battle = null;
+  navigate('MAP');
+}
+
+function runEvolutionChallenge() {
+  const b = G.battle;
+  const mon = b.pendingEvolutions.shift();
+  const sp = SPECIES_BY_ID[mon.speciesId];
+  const newSp = SPECIES_BY_ID[sp.evolvesTo];
+  b.message = `Evolution Challenge for ${sp.name}!`;
+  renderBattle(G.save);
+  // ask 3 tier 3 questions
+  let correctCount = 0, asked = 0;
+  function ask() {
+    if (asked >= 3) {
+      if (correctCount >= 3) {
+        // evolve
+        sfx('levelup');
+        const sprite = document.getElementById('battle-player-sprite');
+        if (sprite) { sprite.style.animation = 'evoGlow 1.5s ease 3'; }
+        setTimeout(() => {
+          mon.speciesId = newSp.id;
+          mon.maxHp = hpAtLevel(newSp.hp, mon.level);
+          mon.hp = mon.maxHp;
+          b.message = `Congratulations! Your ${sp.name} evolved into ${newSp.name}!`;
+          confetti();
+          renderBattle(G.save);
+          setTimeout(() => {
+            if (b.pendingEvolutions.length) runEvolutionChallenge();
+            else victoryContinue();
+          }, 1800);
+        }, 1500);
+      } else {
+        b.message = `Not yet! ${sp.name} needs more training.`;
+        renderBattle(G.save);
+        setTimeout(() => {
+          if (b.pendingEvolutions.length) runEvolutionChallenge();
+          else victoryContinue();
+        }, 1200);
+      }
+      return;
+    }
+    asked++;
+    const q = pickQuestion(G.save.grade, 3, ['mixed'], G.save);
+    showQuestionPanel(q, (correct) => {
+      if (correct) correctCount++;
+      setTimeout(ask, 600);
+    }, 'EVO_QUESTION');
+  }
+  ask();
+}
+
+function healTeam(save) {
+  for (const m of save.team) { m.maxHp = hpAtLevel(SPECIES_BY_ID[m.speciesId].hp, m.level); m.hp = m.maxHp; }
+  for (const m of save.box) { m.maxHp = hpAtLevel(SPECIES_BY_ID[m.speciesId].hp, m.level); m.hp = m.maxHp; }
+}
+
+function healItem(mon, itemKey) {
+  const it = ITEMS[itemKey];
+  if (it.heal) { mon.hp = Math.min(mon.maxHp, Math.floor(mon.hp + mon.maxHp * it.heal)); }
+  if (it.revive && mon.hp <= 0) { mon.hp = Math.floor(mon.maxHp * it.revive); }
+}
+
+function renderBattle(save) {
+  const b = G.battle;
+  if (!b) return;
+  const region = REGIONS[b.regionId - 1] || REGIONS[0];
+  const pSp = SPECIES_BY_ID[b.active.speciesId];
+  const eSp = SPECIES_BY_ID[b.enemy.speciesId];
+  const moves = knownMoves(b.active.speciesId, b.active.level);
+  const stars = {1:'★',2:'★★',3:'★★★'};
+  let html = `<div class="battle-bg" style="position:absolute;inset:0;background:${region.bg};z-index:-1;overflow:hidden;pointer-events:none">
+    <div class="cloud" style="width:120px;height:60px;top:40px;left:20px;animation:cloudDrift 60s infinite"></div>
+    <div class="cloud" style="width:80px;height:40px;top:90px;right:30px;animation:cloudDrift 70s infinite reverse"></div>
+  </div>`;
+  // Sprites
+  html += `<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:16px 8px;position:relative;min-height:220px">
+    <div style="text-align:center;position:relative">
+      <div class="creature-sprite big" id="battle-player-sprite" style="${b.active.shiny?'filter:drop-shadow(0 0 12px gold)':''}">${pSp.emoji}</div>
+      <div style="margin-top:4px"><span class="type-chip" style="background:${typeColor(pSp.type)}">${pSp.type}</span></div>
+      <div style="font-family:Fredoka;font-weight:700">${b.active.nickname||pSp.name} Lv${b.active.level}</div>
+      <div class="hp-bar-wrap" style="width:140px;margin:4px auto"><div class="hp-bar ${b.active.hp/b.active.maxHp<.2?'red':b.active.hp/b.active.maxHp<.5?'yellow':''}" style="width:${Math.max(0,b.active.hp/b.active.maxHp*100)}%"></div></div>
+      <div style="font-size:.75rem">${b.active.hp}/${b.active.maxHp} HP</div>
+      <div class="xp-bar-wrap" style="width:140px;margin:4px auto"><div class="xp-bar" style="width:${((b.active.xp - xpNeeded(b.active.level)) / (xpNeeded(b.active.level+1) - xpNeeded(b.active.level)))*100}%"></div></div>
+    </div>
+    <div style="text-align:center;position:relative">
+      <div style="font-family:Fredoka;font-weight:700">${b.enemy.shiny?'✨ ':''}${eSp.name} Lv${b.enemy.level} <span class="type-chip" style="background:${typeColor(eSp.type)}">${eSp.type}</span></div>
+      <div class="hp-bar-wrap" style="width:140px;margin:4px auto"><div class="hp-bar ${b.enemy.hp/b.enemy.maxHp<.2?'red':b.enemy.hp/b.enemy.maxHp<.5?'yellow':''}" style="width:${Math.max(0,b.enemy.hp/b.enemy.maxHp*100)}%"></div></div>
+      <div class="creature-sprite" id="battle-enemy-sprite" style="${b.enemy.shiny?'filter:drop-shadow(0 0 12px gold)':''}">${eSp.emoji}</div>
+    </div>
+  </div>`;
+  html += `<div class="panel message-log">${b.message}</div>`;
+  // Action panel
+  if (b.state === 'PLAYER_CHOOSE') {
+    html += `<div class="panel" style="margin-top:auto">
+      <div class="grid-2" style="margin-bottom:10px">${moves.map(m => {
+        const mt = m.neutral ? pSp.type : (m.type || pSp.type);
+        return `<button class="btn" data-action="move" data-move="${m.name}" style="background:${typeColor(mt)};box-shadow:0 4px 0 ${typeColorHex(mt)}">
+          <div>${m.name}</div><div style="font-size:.8rem">${stars[m.tier]} PWR ${m.power}</div>
+        </button>`;
+      }).join('')}</div>
+      <div class="btn-row">
+        ${b.type==='route' ? '<button class="btn secondary" data-action="ballmenu">🎯 Ball</button>' : ''}
+        <button class="btn secondary" data-action="bagmenu">🎒 Bag</button>
+        <button class="btn secondary" data-action="switchmenu">🔄 Switch</button>
+        ${b.type==='route' ? '<button class="btn secondary" data-action="run">🏃 Run</button>' : ''}
+      </div>
+    </div>`;
+  }
+  if (b.state === 'QUESTION' || b.state === 'CAPTURE_QUESTION' || b.state === 'EVO_QUESTION') {
+    const q = b.question;
+    const elapsed = Math.floor((Date.now() - b.questionStart) / 1000);
+    const par = q.tier === 3 ? 90 : (q.tier === 2 ? 45 : 20);
+    const crit = elapsed < par / 3;
+    html += `<div class="panel" id="question-panel" style="margin-top:auto;animation:slideUp .3s ease">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div class="streak-flame ${G.save.sessionStreak>=10?'hot':''}">🔥 × ${G.save.sessionStreak||0}</div>
+        <div id="question-timer" style="font-family:Fredoka;font-weight:700;color:${crit?'var(--gold)':'var(--ink-soft)'}">⏱️ ${elapsed}s</div>
+      </div>
+      <div style="font-size:1.15rem;line-height:1.5;margin-bottom:10px">${q.text}</div>
+      ${renderBarModel(q.barModel)}
+      ${q.kind === 'mc'
+        ? `<div class="mc-grid">${[...new Set(q.options)].map(opt => `<button class="btn mc-btn" data-action="answer" data-val="${String(opt).replace(/"/g,'&quot;')}">${opt}</button>`).join('')}</div>`
+        : `<input class="input" id="answer-input" type="text" ${/^\d+(\.\d+)?$/.test(String(q.answer)) ? 'inputmode="decimal"' : ''} enterkeyhint="go" placeholder="Type your answer..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+         <button class="btn" data-action="submitanswer" style="width:100%;margin-top:10px">ATTACK!</button>`
+      }
+    </div>`;
+  }
+  el('screen-battle').innerHTML = html;
+  if ((b.state === 'QUESTION' || b.state === 'CAPTURE_QUESTION' || b.state === 'EVO_QUESTION') && b.question.kind !== 'mc') {
+    setTimeout(() => {
+      const inp = el('answer-input');
+      if (inp) {
+        inp.focus();
+        inp.onkeydown = (e) => { if (e.key === 'Enter') submitAnswer(); };
+      }
+    }, 50);
+  }
+}
+
+function showQuestionPanel(qobj, callback, mode) {
+  const b = G.battle;
+  b.question = qobj.instance;
+  b.question.tier = qobj.tier;
+  b.question.templateId = qobj.template.id;
+  b.question.tags = qobj.template.tags;
+  b.questionStart = Date.now();
+  b.questionCallback = callback;
+  b.state = mode || 'QUESTION';
+  renderBattle(G.save);
+  // timer: update ONLY the timer text — never re-render the screen
+  // (a full re-render every second wiped the answer input and replayed
+  //  the panel's slide-up animation, causing the scrollbar flicker)
+  if (b.timerInterval) clearInterval(b.timerInterval);
+  b.timerInterval = setInterval(updateQuestionTimer, 500);
+}
+
+function updateQuestionTimer() {
+  const b = G.battle;
+  if (!b || !String(b.state).includes('QUESTION')) return;
+  const t = el('question-timer');
+  if (!t || !b.question) return;
+  const elapsed = Math.floor((Date.now() - b.questionStart) / 1000);
+  const par = b.question.tier === 3 ? 90 : (b.question.tier === 2 ? 45 : 20);
+  t.textContent = `⏱️ ${elapsed}s`;
+  t.style.color = elapsed < par / 3 ? 'var(--gold)' : 'var(--ink-soft)';
+}
+
+function submitAnswer(val) {
+  const b = G.battle;
+  if (!b || !b.question || G.busy) return;
+  const q = b.question;
+  let input = val !== undefined ? val : (el('answer-input') ? el('answer-input').value : '');
+  input = String(input).trim();
+  if (!input && q.kind !== 'mc') {
+    const inp = el('answer-input'); if (inp) { inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'),300); }
+    return;
+  }
+  G.busy = true;
+  if (b.timerInterval) clearInterval(b.timerInterval);
+  const timeTaken = (Date.now() - b.questionStart) / 1000;
+  const correct = checkAnswer(input, q.answer);
+  const mode = b.state; // QUESTION | CAPTURE_QUESTION | EVO_QUESTION
+  b.state = 'RESOLVE';  // hides the question panel during resolution
+  G.save.stats.solved++;
+  if (correct) {
+    G.save.stats.correct++;
+    G.save.sessionStreak = (G.save.sessionStreak || 0) + 1;
+    G.save.stats.bestStreak = Math.max(G.save.stats.bestStreak, G.save.sessionStreak);
+    sfx('correct');
+    updateMastery(G.save, q.tags[0], true);
+    if (mode === 'CAPTURE_QUESTION') { handleCaptureCorrect(); }
+    else if (mode === 'EVO_QUESTION') {
+      b.message = 'Correct! The challenge continues...';
+      renderBattle(G.save);
+      setTimeout(() => { G.busy = false; if (b.questionCallback) b.questionCallback(true); }, 700);
+    }
+    else {
+      b.speedTime = timeTaken;
+      b.questionTier = q.tier;
+      const moves = knownMoves(b.active.speciesId, b.active.level);
+      const move = moves.find(m => m.name === b.selectedMove) || moves[0];
+      const pSp = SPECIES_BY_ID[b.active.speciesId];
+      const eSp = SPECIES_BY_ID[b.enemy.speciesId];
+      const dmg = calcDamage(b.active, b.enemy, move, true);
+      const mult = typeMult(move.neutral?pSp.type:(move.type||pSp.type), eSp.type);
+      b.message = `${b.active.nickname||pSp.name} used ${move.name}!`;
+      if (mult > 1) b.message += ' It\'s SUPER effective!';
+      if (mult < 1) b.message += ' Not very effective...';
+      if (b.lastSpeedMult >= 1.5) b.message += ' CRITICAL THINKING!';
+      renderBattle(G.save);
+      animateAttack(true, () => {
+        sfx('hit'); showDamageNumber('battle-enemy-sprite', dmg, b.lastSpeedMult >= 1.5);
+        b.enemy.hp = Math.max(0, b.enemy.hp - dmg);
+        renderBattle(G.save);
+        setTimeout(() => {
+          if (b.enemy.hp <= 0) { handleVictory(); }
+          else { b.state = 'ENEMY_TURN'; renderBattle(G.save); setTimeout(enemyMove, 600); }
+          G.busy = false;
+        }, 700);
+      });
+    }
+  } else {
+    // wrong — always show the worked solution, whatever kind of question it was
+    sfx('wrong');
+    const lostBigStreak = (G.save.sessionStreak || 0) >= 10;
+    G.save.sessionStreak = 0;
+    if (lostBigStreak) {
+      document.body.classList.add('desaturate');
+      setTimeout(() => document.body.classList.remove('desaturate'), 600);
+    }
+    updateMastery(G.save, q.tags[0], false);
+    addMissed(G.save, q.templateId);
+    renderBattle(G.save);
+    showLearningMoment(q, () => {
+      if (mode === 'CAPTURE_QUESTION') {
+        b.captureBall = null;
+        b.message = 'Oh no! It broke free!';
+        renderBattle(G.save);
+        setTimeout(() => { b.state = 'ENEMY_TURN'; renderBattle(G.save); setTimeout(enemyMove, 600); G.busy = false; }, 900);
+      } else if (mode === 'EVO_QUESTION') {
+        G.busy = false;
+        if (b.questionCallback) b.questionCallback(false);
+      } else {
+        b.message = 'The move fizzled!';
+        renderBattle(G.save);
+        setTimeout(() => { b.state = 'ENEMY_TURN'; renderBattle(G.save); setTimeout(enemyMove, 600); G.busy = false; }, 900);
+      }
+    });
+  }
+}
+
+function showLearningMoment(q, callback) {
+  const panel = document.createElement('div');
+  panel.className = 'learning-card';
+  panel.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:90%;max-width:420px;z-index:300;max-height:80vh;overflow-y:auto';
+  panel.innerHTML = `<div style="font-family:Fredoka;font-weight:700;font-size:1.2rem;margin-bottom:8px">Almost! Here's the trick →</div>
+    ${q.heuristic ? `<div class="heuristic-chip">💡 Heuristic: ${q.heuristic}</div>` : ''}
+    <div style="font-weight:800;margin:8px 0">Answer: ${q.answer}</div>
+    ${q.solution.map((s,i) => `<div class="solution-step" data-n="${i+1}">${s}</div>`).join('')}
+    <button class="btn" id="gotit-btn" style="width:100%;margin-top:12px">Got it!</button>`;
+  document.body.appendChild(panel);
+  panel.querySelector('#gotit-btn').onclick = () => { panel.remove(); callback(); };
+}
+
+function handleCaptureCorrect() {
+  const b = G.battle;
+  const save = G.save;
+  const ball = ITEMS[b.captureBall];
+  b.captureBall = null; // consumed — never let it leak into the next question
+  const eSp = SPECIES_BY_ID[b.enemy.speciesId];
+  b.message = `You threw a ${ball.name}!`;
+  renderBattle(G.save);
+  const rarityMult = {common:0.60, uncommon:0.40, rare:0.25, legendary:0.10}[eSp.rarity] || 0.4;
+  let chance = rarityMult * ball.ballMult * (1 - 0.7 * (b.enemy.hp / b.enemy.maxHp));
+  chance = clamp(chance, 0.05, 0.95);
+  const roll = Math.random();
+  // animate ball
+  const ballEl = document.createElement('div');
+  ballEl.textContent = '🎯'; ballEl.style.cssText = 'position:absolute;font-size:40px;z-index:50;left:50%;top:40%;';
+  el('screen-battle').appendChild(ballEl);
+  ballEl.style.animation = 'ballWobble .7s ease 3';
+  setTimeout(() => {
+    const nearMiss = roll - chance < 0.10;
+    ballEl.remove();
+    if (roll < chance) {
+      // caught
+      sfx('catch'); confetti();
+      const newMon = createMathamon(b.enemy.speciesId, b.enemy.level, b.enemy.shiny);
+      if (save.team.length < 4) save.team.push(newMon);
+      else save.box.push(newMon);
+      save.dex[b.enemy.speciesId] = 'caught';
+      if (b.enemy.shiny && !save.shinyCaught.includes(b.enemy.speciesId)) save.shinyCaught.push(b.enemy.speciesId);
+      save.coins += 15;
+      save.stats.battles++;
+      // xp to active
+      const xpGain = 20 + 8 * b.enemy.level;
+      b.active.xp += xpGain;
+      b.active.level = levelFromXp(b.active.xp);
+      b.active.maxHp = hpAtLevel(SPECIES_BY_ID[b.active.speciesId].hp, b.active.level);
+      saveGame();
+      G.busy = false;
+      showModal(`<div class="center"><h2>Gotcha!</h2><p>You caught ${b.enemy.shiny?'✨ ':''}${eSp.name}!</p><button class="btn" data-modal-close>Great!</button></div>`, {onClose:()=>{G.battle=null;navigate('MAP');}});
+    } else {
+      b.message = nearMiss ? 'Aww, it wobbled three times and broke free!' : 'It broke free!';
+      renderBattle(G.save);
+      setTimeout(() => { G.busy = false; b.state = 'ENEMY_TURN'; renderBattle(G.save); setTimeout(enemyMove, 600); }, 1200);
+    }
+  }, 2100);
+}
+
+function openBallMenu() {
+  const save = G.save;
+  const items = ['primeball','greatball','ultraball'];
+  const html = `<div><h3 class="center mb-8">Choose a Ball</h3><div style="display:flex;flex-direction:column;gap:10px">
+    ${items.map(k => `<button class="btn ${save.items[k]?'':'secondary'}" data-action="throwball" data-ball="${k}" ${save.items[k]?'':'disabled'}>
+      ${ITEMS[k].emoji} ${ITEMS[k].name} × ${save.items[k]||0}
+    </button>`).join('')}
+    <button class="btn secondary" data-modal-close>Cancel</button>
+  </div></div>`;
+  showModal(html, {onClose:()=>{}});
+}
+
+function openBagMenu() {
+  const save = G.save;
+  const items = ['potion','superpotion','revive'];
+  const html = `<div><h3 class="center mb-8">Bag</h3><div style="display:flex;flex-direction:column;gap:10px">
+    ${items.map(k => `<button class="btn ${save.items[k]?'':'secondary'}" data-action="useitem" data-item="${k}" ${save.items[k]?'':'disabled'}>
+      ${ITEMS[k].emoji} ${ITEMS[k].name} × ${save.items[k]||0}
+    </button>`).join('')}
+    <button class="btn secondary" data-modal-close>Cancel</button>
+  </div></div>`;
+  showModal(html, {onClose:()=>{}});
+}
+
+function openSwitchMenu() {
+  const b = G.battle;
+  const html = `<div><h3 class="center mb-8">Switch Mathamon</h3><div style="display:flex;flex-direction:column;gap:10px">
+    ${b.playerTeam.map((m,i) => {
+      const sp = SPECIES_BY_ID[m.speciesId];
+      const disabled = m.hp <= 0 || m === b.active;
+      return `<button class="btn ${disabled?'secondary':''}" data-action="switchto" data-idx="${i}" ${disabled?'disabled':''}>
+        ${sp.emoji} ${m.nickname||sp.name} Lv${m.level} (${m.hp}/${m.maxHp} HP)
+      </button>`;
+    }).join('')}
+    <button class="btn secondary" data-modal-close>Cancel</button>
+  </div></div>`;
+  showModal(html, {onClose:()=>{}});
+}
+
+function useItemInBattle(itemKey) {
+  const save = G.save; const b = G.battle;
+  if (!save.items[itemKey]) return;
+  save.items[itemKey]--;
+  healItem(b.active, itemKey);
+  saveGame();
+  closeModal();
+  b.message = `Used ${ITEMS[itemKey].name}!`;
+  b.state = 'ENEMY_TURN'; renderBattle(G.save); setTimeout(enemyMove, 700);
+}
+
+/* ========================= EVENT HANDLERS ========================= */
+function handleMapNode(type, region, n) {
+  const save = G.save;
+  const prog = save.progress;
+  if (type === 'hub') { healTeam(save); saveGame(); showModal('<div class="center"><h2>Math Center</h2><p>Your team is fully healed!</p><button class="btn" data-modal-close>OK</button></div>'); return; }
+  if (type === 'route') {
+    const isProgress = region <= 4 && region === prog.region && n === prog.node;
+    const isReplay = region === 5 || region < prog.region || (region === prog.region && n < prog.node);
+    if (!isProgress && !isReplay) return;
+    startBattle('route', region, null, false);
+    G.battle.isProgress = isProgress;
+    return;
+  }
+  if (type === 'gym') {
+    if (region !== prog.region || prog.node < 2) return;
+    const gym = GYMS.find(g => g.region === region);
+    if (!gym) return;
+    startBattle('gym', region, gym.team, true);
+    return;
+  }
+  if (type === 'tournament') {
+    if (save.badges < 4) return;
+    startTournament();
+  }
+}
+
+function startTournament() {
+  G.tournamentQueue = [...RIVALS.map(t => ({type:'rival', team:t})), {type:'tournament', team:CHAMPION, isGym:false}];
+  startNextTournamentBattle();
+}
+function startNextTournamentBattle() {
+  if (!G.tournamentQueue || !G.tournamentQueue.length) { G.tournamentQueue = null; return; }
+  const next = G.tournamentQueue.shift();
+  healTeam(G.save);
+  startBattle(next.type, 5, next.team, !!next.isGym);
+  G.battle.isTournamentSequence = true;
+}
+
+function showDexDetail(id) {
+  const save = G.save;
+  const sp = SPECIES_BY_ID[id];
+  const state = save.dex[id];
+  if (!state) return;
+  showModal(`<div class="center">
+    <div style="font-size:64px;line-height:1;${save.shinyCaught.includes(id)?'filter:drop-shadow(0 0 12px gold)':''}">${sp.emoji}</div>
+    <h2>${sp.name}</h2>
+    <span class="type-chip" style="background:${typeColor(sp.type)}">${sp.type}</span>
+    <div style="margin-top:12px;text-align:left;display:inline-block">
+      <div class="stat-row"><span>HP</span><strong>${sp.hp}</strong></div>
+      <div class="stat-row"><span>ATK</span><strong>${sp.atk}</strong></div>
+      <div class="stat-row"><span>DEF</span><strong>${sp.def}</strong></div>
+      <div class="stat-row"><span>SPD</span><strong>${sp.spd}</strong></div>
+    </div>
+    <br><button class="btn" data-modal-close style="margin-top:12px">Cool</button>
+  </div>`);
+}
+
+function showTeamDetail(idx) {
+  const save = G.save;
+  const mon = save.team[idx];
+  const sp = SPECIES_BY_ID[mon.speciesId];
+  const items = ['potion','superpotion','revive'];
+  const html = `<div class="center">
+    <div style="font-size:64px">${sp.emoji}</div>
+    <h2>${mon.nickname||sp.name} Lv${mon.level}</h2>
+    <div class="hp-bar-wrap" style="margin:8px 0"><div class="hp-bar ${mon.hp/mon.maxHp<.2?'red':mon.hp/mon.maxHp<.5?'yellow':''}" style="width:${mon.hp/mon.maxHp*100}%"></div></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+      ${items.map(k => `<button class="btn small ${save.items[k]?'':'secondary'}" data-action="useitemteam" data-item="${k}" data-idx="${idx}" ${save.items[k]?'':'disabled'}>${ITEMS[k].name} × ${save.items[k]||0}</button>`).join('')}
+      ${save.box.length ? `<button class="btn small" data-action="boxswap" data-idx="${idx}">Swap with Box</button>` : ''}
+      <button class="btn secondary small" data-modal-close>Close</button>
+    </div>
+  </div>`;
+  showModal(html);
+}
+
+function showBoxDetail(idx) {
+  const save = G.save;
+  const mon = save.box[idx];
+  const sp = SPECIES_BY_ID[mon.speciesId];
+  const html = `<div class="center">
+    <div style="font-size:64px">${sp.emoji}</div>
+    <h2>${sp.name} Lv${mon.level}</h2>
+    <button class="btn" data-action="boxtoteam" data-idx="${idx}">Move to Team</button>
+    <button class="btn secondary" data-modal-close>Close</button>
+  </div>`;
+  showModal(html);
+}
+
+function moveBoxToTeam(bidx) {
+  const save = G.save;
+  if (save.team.length >= 4) { alertNo('Team is full!'); return; }
+  save.team.push(save.box.splice(bidx, 1)[0]);
+  saveGame(); closeModal(); renderTeam(save);
+}
+
+function teamToBox(tidx) {
+  const save = G.save;
+  if (save.team.length <= 1) { alertNo('Need at least one team member!'); return; }
+  save.box.push(save.team.splice(tidx, 1)[0]);
+  saveGame(); closeModal(); renderTeam(save);
+}
+
+function alertNo(msg) {
+  showModal(`<div class="center"><p>${msg}</p><button class="btn" data-modal-close>OK</button></div>`);
+}
+
+function showHowTo() {
+  showModal(`<div>
+    <h2 class="center" style="margin-bottom:10px">📖 How to Play</h2>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:.95rem;line-height:1.5">
+      <div><strong>🎯 Your goal</strong><br>Explore the map, battle wild Mathamon, catch them, beat all 4 Gym Leaders, then win the Grand Tournament to become Champion!</div>
+      <div><strong>⚔️ Battles</strong><br>Pick a move, then solve the math problem. Get it right and your attack lands. Get it wrong and it fizzles — but you'll be shown the full working so you learn the trick. Harder moves (★★★) ask harder questions but hit much harder!</div>
+      <div><strong>⏱️ The timer counts UP</strong><br>You can NEVER run out of time — take as long as you need. Answer quickly and you earn a <strong style="color:#DAA520">CRITICAL THINKING</strong> bonus for 1.5× damage!</div>
+      <div><strong>🔥 Streaks</strong><br>Correct answers in a row boost your damage: 3 in a row = ×1.1, 5 = ×1.25, 10 = ×1.5. A wrong answer resets the streak.</div>
+      <div><strong>🎯 Catching Mathamon</strong><br>Weaken a wild Mathamon first (low HP = easier catch), then throw a Ball and solve the catch question. Better balls give better odds. Look out for rare golden ✨ shinies!</div>
+      <div><strong>⭐ Evolution</strong><br>Your Mathamon level up as they win. At certain levels they can evolve — if they pass a 3-question challenge!</div>
+      <div><strong>🧭 Type advantages</strong><br>Numbra ▶ Fracta ▶ Geomo ▶ Numbra, and Algebra ▶ Data ▶ Measure ▶ Algebra. Super effective hits do 2× damage!</div>
+      <div><strong>⌨️ Typing answers</strong><br>Fractions: type <strong>3/4</strong> (or <strong>2 3/4</strong> for mixed numbers). Decimals: <strong>4.50</strong>. Negatives: <strong>-7</strong>. Just the number — no units needed.</div>
+      <div><strong>🏥 If you lose</strong><br>Your team is healed free at the Math Center and you only drop a few coins. You never lose XP, levels, or your Mathamon.</div>
+    </div>
+    <button class="btn" data-modal-close style="width:100%;margin-top:14px">Let's go!</button>
+  </div>`);
+}
+
+function buyItem(key) {
+  const save = G.save;
+  const it = ITEMS[key];
+  if (save.coins < it.price) return;
+  save.coins -= it.price;
+  save.items[key] = (save.items[key] || 0) + 1;
+  saveGame(); renderShop(save);
+}
+
+function resetSave() {
+  localStorage.removeItem('mathamon_save_v1');
+  G.save = defaultSave();
+  navigate('TITLE');
+}
+
+document.body.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  sfx('click');
+  if (action === 'continue') { G.save = loadSave(); G.dailyBonus = dailyCheck(G.save); saveGame(); navigate('MAP'); }
+  else if (action === 'howto') { showHowTo(); }
+  else if (action === 'newgame') {
+    if (localStorage.getItem('mathamon_save_v1')) {
+      showModal(`<div class="center"><h2>New Game?</h2><p>This will erase your current save.</p><div class="btn-row"><button class="btn bad" data-action="confirmnew">Yes, reset</button><button class="btn secondary" data-modal-close>Cancel</button></div></div>`);
+    } else { G.save = defaultSave(); navigate('GRADE'); }
+  }
+  else if (action === 'confirmnew') { G.save = defaultSave(); closeModal(); navigate('GRADE'); }
+  else if (action === 'grade') { G.save.grade = parseInt(btn.dataset.grade); navigate('STARTER'); }
+  else if (action === 'starter') {
+    const id = parseInt(btn.dataset.id);
+    const mon = createMathamon(id, 5, false);
+    G.save.team = [mon];
+    G.save.dex[id] = 'caught';
+    saveGame();
+    G.dailyBonus = dailyCheck(G.save);
+    saveGame();
+    navigate('MAP');
+    if (!G.save.seenHowTo) { G.save.seenHowTo = true; saveGame(); showHowTo(); }
+  }
+  else if (action === 'nav') { navigate(btn.dataset.screen); }
+  else if (action === 'mapnode') { if (btn.dataset.locked === '1') return; handleMapNode(btn.dataset.type, parseInt(btn.dataset.region), parseInt(btn.dataset.n)); }
+  else if (action === 'dexdetail') { showDexDetail(parseInt(btn.dataset.id)); }
+  else if (action === 'teamdetail') { showTeamDetail(parseInt(btn.dataset.idx)); }
+  else if (action === 'boxdetail') { showBoxDetail(parseInt(btn.dataset.idx)); }
+  else if (action === 'boxtoteam') { moveBoxToTeam(parseInt(btn.dataset.idx)); }
+  else if (action === 'boxswap') { teamToBox(parseInt(btn.dataset.idx)); }
+  else if (action === 'useitemteam') {
+    const idx = parseInt(btn.dataset.idx), item = btn.dataset.item;
+    if (G.save.items[item]) { G.save.items[item]--; healItem(G.save.team[idx], item); saveGame(); closeModal(); renderTeam(G.save); }
+  }
+  else if (action === 'buy') { buyItem(btn.dataset.item); }
+  else if (action === 'setgrade') { G.save.grade = parseInt(btn.dataset.grade); saveGame(); renderSettings(G.save); }
+  else if (action === 'togglesound') { G.save.sound = !G.save.sound; saveGame(); renderSettings(G.save); }
+  else if (action === 'resetsave') {
+    showModal(`<div class="center"><h2>Reset Save?</h2><p>All progress will be lost forever.</p><div class="btn-row"><button class="btn bad" data-action="confirmreset">Reset</button><button class="btn secondary" data-modal-close>Cancel</button></div></div>`);
+  }
+  else if (action === 'confirmreset') { resetSave(); }
+  else if (action === 'backtomap') { navigate('MAP'); }
+  // Battle actions
+  else if (action === 'move') {
+    if (!G.battle || G.battle.state !== 'PLAYER_CHOOSE' || G.busy) return;
+    G.battle.selectedMove = btn.dataset.move;
+    const moves = knownMoves(G.battle.active.speciesId, G.battle.active.level);
+    const move = moves.find(m => m.name === G.battle.selectedMove);
+    const q = pickQuestion(G.save.grade, move.tier, REGIONS[G.battle.regionId-1].tags, G.save);
+    showQuestionPanel(q, null, 'QUESTION');
+  }
+  else if (action === 'submitanswer') { submitAnswer(); }
+  else if (action === 'answer') { submitAnswer(btn.dataset.val); }
+  else if (action === 'ballmenu') { openBallMenu(); }
+  else if (action === 'bagmenu') { openBagMenu(); }
+  else if (action === 'switchmenu') { openSwitchMenu(); }
+  else if (action === 'run') {
+    if (!G.battle || G.battle.state !== 'PLAYER_CHOOSE') return;
+    G.battle = null; navigate('MAP');
+  }
+  else if (action === 'throwball') {
+    const ball = btn.dataset.ball;
+    closeModal();
+    if (!G.save.items[ball]) return;
+    G.save.items[ball]--; saveGame();
+    G.battle.captureBall = ball;
+    G.battle.message = `You threw a ${ITEMS[ball].name}! Solve it to catch!`;
+    const q = pickQuestion(G.save.grade, 2, REGIONS[G.battle.regionId-1].tags, G.save);
+    showQuestionPanel(q, null, 'CAPTURE_QUESTION');
+  }
+  else if (action === 'useitem') { useItemInBattle(btn.dataset.item); closeModal(); }
+  else if (action === 'switchto') {
+    closeModal();
+    const idx = parseInt(btn.dataset.idx);
+    G.battle.active = G.battle.playerTeam[idx];
+    G.battle.message = `Go, ${SPECIES_BY_ID[G.battle.active.speciesId].name}!`;
+    renderBattle(G.save);
+    setTimeout(() => { G.battle.state = 'ENEMY_TURN'; renderBattle(G.save); setTimeout(enemyMove, 600); }, 700);
+  }
+});
+
+/* ========================= BOOT ========================= */
+window.G = G;
+window.onload = () => {
+  G.save = loadSave();
+  navigate('TITLE');
+};
+</script>
+</body>
+</html>
